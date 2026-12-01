@@ -252,8 +252,18 @@ async function fetchDayPayloads(
     fetchJsonForType("kenp", ymd, currency, marketplace, deadlineAtMs),
   ]);
   // Wait for all siblings before a failed day is retried by another wake.
-  const failed = results.find((result) => result.status === "rejected");
-  if (failed?.status === "rejected") throw failed.reason;
+  const failedIndex = results.findIndex((result) => result.status === "rejected");
+  const failed = results[failedIndex];
+  if (failed?.status === "rejected") {
+    // Transport errors otherwise lose the report/market identity in telemetry.
+    // Preserve budget/auth/parser errors and never log raw requests or payloads.
+    if (failed.reason instanceof Error && !(failed.reason instanceof KdpTaskBudgetExpired)
+      && /^(Network request failed|fetch failed)$/i.test(failed.reason.message)) {
+      const family = ["royalties", "orders", "kenp"][failedIndex];
+      throw new Error(`Network request failed [KDP ${ymd} ${marketplace?.key || "ALL"} ${family}]; existing data preserved`);
+    }
+    throw failed.reason;
+  }
   const [royaltiesJson, ordersJson, kenpJson] = results.map((result) =>
     result.status === "fulfilled" ? result.value : null);
   if (!royaltiesJson || !ordersJson || !kenpJson) {
@@ -598,13 +608,14 @@ async function runKdpIosHelperTickOnce(
     let guard = 0;
     let continueSoon = true;
     let lastSoftError: string | null = null;
+    let budgetDeferred = false;
     let remaining = deferredDayLimitForWake(wakeMode);
     const attemptedDays = new Set<string>();
     const steadyAtBeforeTick = state.lastSteadyAtMs;
     let steadyPlanned = false;
     let steadyOk = false;
 
-    while (continueSoon && guard < 16 && remaining > 0 && canStartReportDay(deadlineAtMs)) {
+    while (!budgetDeferred && continueSoon && guard < 16 && remaining > 0 && canStartReportDay(deadlineAtMs)) {
       guard += 1;
       const plan = planSync(new Date(), state, {
         timeZone: tz,
@@ -635,6 +646,10 @@ async function runKdpIosHelperTickOnce(
           totalDays += 1;
           if (ymd === today || ymd === yesterday) steadyOk = true;
         } catch (dayError) {
+          if (dayError instanceof KdpTaskBudgetExpired) {
+            budgetDeferred = true;
+            break;
+          }
           lastSoftError = dayError instanceof Error ? dayError.message : String(dayError);
           if (isRateLimited(dayError) && (deadlineAtMs == null || deadlineAtMs - Date.now() > RATE_LIMIT_BACKOFF_MS + 4_000)) await sleep(RATE_LIMIT_BACKOFF_MS);
         }
@@ -643,22 +658,24 @@ async function runKdpIosHelperTickOnce(
     }
 
     // Recover last-90 holes on every wake — never abandon leftover days.
-    try {
-      const floor90 = addDaysYmd(today, -(ONBOARDING_DAYS - 1));
-      const holes90 = await cloudMissingDays(accountId, floor90, yesterday, deadlineAtMs);
-      if (holes90.length) {
-        deferred = journalDeferredDays(deferred, holes90);
-        await saveHelperDeferredDays(deferred);
+    if (!budgetDeferred) {
+      try {
+        const floor90 = addDaysYmd(today, -(ONBOARDING_DAYS - 1));
+        const holes90 = await cloudMissingDays(accountId, floor90, yesterday, deadlineAtMs);
+        if (holes90.length) {
+          deferred = journalDeferredDays(deferred, holes90);
+          await saveHelperDeferredDays(deferred);
+        }
+      } catch {
+        /* next wake retries */
       }
-    } catch {
-      /* next wake retries */
     }
 
     // A failed day stays in the journal, but gets another chance on the next wake.
     const queued = orderDaysForWake(deferred, today, yesterday)
       .filter(ymd => !attemptedDays.has(ymd)).slice(0, Math.max(0, remaining));
     for (const ymd of queued) {
-      if (!canStartReportDay(deadlineAtMs)) break;
+      if (budgetDeferred || !canStartReportDay(deadlineAtMs)) break;
       setKdpHelperRunning(true, `deferred: ${ymd}`);
       try {
         await syncOneDay(accountId, ymd, titlesJson, marketplaceTargets, deadlineAtMs);
@@ -666,6 +683,10 @@ async function runKdpIosHelperTickOnce(
         totalDays += 1;
         if (ymd === today || ymd === yesterday) steadyOk = true;
       } catch (dayError) {
+        if (dayError instanceof KdpTaskBudgetExpired) {
+          budgetDeferred = true;
+          break;
+        }
         lastSoftError = dayError instanceof Error ? dayError.message : String(dayError);
         if (isRateLimited(dayError) && (deadlineAtMs == null || deadlineAtMs - Date.now() > RATE_LIMIT_BACKOFF_MS + 4_000)) await sleep(RATE_LIMIT_BACKOFF_MS);
       }
@@ -718,6 +739,9 @@ async function runKdpIosHelperTickOnce(
     let pricingRetryQueued = false;
     const shortBackgroundWake = AppState.currentState !== "active" && deliveredWakeMode === "recent";
     try {
+      // The completed-day journal above still needs to survive this wake.
+      // Do not start optional network work after a report exhausted its budget.
+      if (budgetDeferred) throw new KdpTaskBudgetExpired();
       setKdpHelperRunning(true, "Checking paperback pricing…");
       const pricing = await syncKdpPaperbackPricing({
         accountId,
@@ -745,7 +769,9 @@ async function runKdpIosHelperTickOnce(
     } catch (pricingError) {
       const message = pricingError instanceof Error ? pricingError.message : String(pricingError);
       pricingRetryQueued = true;
-      pricingMessage = " · pricing retry queued";
+      pricingMessage = pricingError instanceof KdpTaskBudgetExpired
+        ? " · background paused; retry queued"
+        : " · pricing retry queued";
       void appendKdpActivity(`KDP pricing retry queued · ${message}`, "info");
     }
 
