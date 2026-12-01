@@ -8,7 +8,7 @@ import { allKdpMarketplaceTargets } from '../src/lib/kdp/marketplace.ts';
 import { hasVerifiedNativeCoverage, kdpFactSnapshotsMatch, hasTransactionalNativeCoverage } from '../src/lib/kdp/marketplaceCoverage.ts';
 import { evaluateRoyaltyOverwriteSafety } from '../src/lib/kdp/royaltyOverwriteSafety.ts';
 import { mapKdpMarketplacesSettled } from '../src/lib/kdp/vendor/kdp-report-scheduler.js';
-import { withKdpTaskRequest } from '../src/lib/kdp/backgroundBudget.ts';
+import { KdpTaskBudgetExpired, withKdpTaskRequest } from '../src/lib/kdp/backgroundBudget.ts';
 import * as capture from '../src/lib/kdp/vendor/kdp-complete-capture.js';
 import { buildKdpFromJsons, findKdpReportRoot, normalizeHistogramTitleToYmd } from '../src/lib/kdp/vendor/kdpVendor.generated.js';
 
@@ -87,7 +87,7 @@ function harness({ zero = false, transformReport, response, markets = targets, p
   const baseline = { select: () => baseline, eq: () => baseline,
     maybeSingle: async () => ({ data: previous ?? null, error: null }) };
   vm.runInNewContext(compile(importer.slice(start, end).replace('async function syncOneDay', 'export async function syncOneDay')), {
-    exports, ...capture, buildKdpFromJsons, findKdpReportRoot, normalizeHistogramTitleToYmd,
+    exports, Error, KdpTaskBudgetExpired, ...capture, buildKdpFromJsons, findKdpReportRoot, normalizeHistogramTitleToYmd,
     fetchJsonForType: async (type, day, currency, target) => {
       const market = target?.key ?? 'ALL';
       reads.push({ type, day, currency, market });
@@ -102,6 +102,31 @@ function harness({ zero = false, transformReport, response, markets = targets, p
   });
   return { calls, reads, catalogReads, receipts, run: () => exports.syncOneDay(accountId, date, titlesJson, markets) };
 }
+
+test('report transport diagnostics identify the day, storefront and family without accepting a partial capture', async () => {
+  for (const [market, family] of [['ALL', 'royalties'], ['US', 'orders'], ['CA', 'kenp']]) {
+    const h = harness({ transformReport: (report, type, scope) => {
+      if (scope === market && type === family) throw new Error('Network request failed');
+      return report;
+    } });
+    await assert.rejects(h.run(), error => error.message ===
+      `Network request failed [KDP ${date} ${market} ${family}]; existing data preserved`);
+    assert.equal(h.calls.length, 0);
+    assert.equal(h.receipts.length, 0);
+  }
+});
+
+test('report transport context preserves budget and authentication error identity', async () => {
+  for (const original of [new KdpTaskBudgetExpired(), new Error('Sign in required (401)')]) {
+    const h = harness({ transformReport: (report, type, market) => {
+      if (market === 'US' && type === 'orders') throw original;
+      return report;
+    } });
+    await assert.rejects(h.run(), error => error === original);
+    assert.equal(h.calls.length, 0);
+    assert.equal(h.receipts.length, 0);
+  }
+});
 
 test('real importer, parser and writer send reconciled signed USD and native reports for one revision', async () => {
   const h = harness();
@@ -216,7 +241,7 @@ test('one wake tries each day once, advances the queue, and retains failed days 
   const code = compile(`async function run() {${importer.slice(start, end)} return {deferred,totalDays};} exports.run = run;`);
   const later = '2026-09-21';
   const tried = [];
-  const env = { exports: {}, deferred: [later], state: {}, today: date, yesterday: later,
+  const env = { exports: {}, KdpTaskBudgetExpired, deferred: [later], state: {}, today: date, yesterday: later,
     opts: {}, tz: 'UTC', wakeMode: 'processing', deadlineAtMs: undefined,
     deferredDayLimitForWake: () => 3, canStartReportDay: () => true,
     planSync: (() => { let n = 0; return () => ({
