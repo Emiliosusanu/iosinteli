@@ -125,7 +125,7 @@ export function hasAuthoritativeBreakEven(value: unknown): boolean {
 
 /** Web Product Ads cell: `toFixed(2)%`, or `—` when calculator pricing is missing. */
 export function formatBreakEvenAcos(value: unknown): string {
-  if (!hasAuthoritativeBreakEven(value)) return "—";
+  if (!hasAuthoritativeBreakEven(value)) return "-";
   return `${Number(value).toFixed(2)}%`;
 }
 

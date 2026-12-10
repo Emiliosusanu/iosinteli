@@ -113,7 +113,7 @@ test("missing pricing is unavailable, not 69/0/100", () => {
   );
   assert.equal(pickCalculatorBreakEvenAcos([null, 0, undefined]), 0);
   assert.equal(hasAuthoritativeBreakEven(0), false);
-  assert.equal(formatBreakEvenAcos(0), "—");
+  assert.equal(formatBreakEvenAcos(0), "-");
   assert.equal(formatBreakEvenAcos(69), "69.00%");
 });
 

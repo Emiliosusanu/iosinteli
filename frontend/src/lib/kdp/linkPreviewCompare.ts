@@ -44,7 +44,7 @@ export function summarizeLinkPreview(preview: KdpAdsLinkPreview): {
     return {
       status: "no_overlap",
       detail:
-        "No shared sponsored ASINs — helper KDP and Ads in view do not match. Linking uses ASINs, not book titles.",
+        "No shared sponsored ASINs. Helper KDP and Ads in view do not match. Linking uses ASINs, not book titles.",
     };
   }
   return {

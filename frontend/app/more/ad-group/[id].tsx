@@ -308,7 +308,7 @@ export default function AdGroupDetailScreen() {
     );
   }
 
-  const dash = (value: string, ready = true) => (!ready ? "—" : value);
+  const dash = (value: string, ready = true) => (!ready ? "-" : value);
   const salesReady = metricsFromGroup;
 
   return (
@@ -396,7 +396,7 @@ export default function AdGroupDetailScreen() {
               items={[
                 {
                   label: "ACoS",
-                  value: salesReady ? (salesN > 0 ? formatPercent(acosN) : "—") : dash(Number(params.acos ?? 0) > 0 ? formatPercent(Number(params.acos)) : "—"),
+                  value: salesReady ? (salesN > 0 ? formatPercent(acosN) : "-") : dash(Number(params.acos ?? 0) > 0 ? formatPercent(Number(params.acos)) : "-"),
                   color: toneColor(acosTone(acosN || Number(params.acos ?? 0)), t.colors),
                 },
                 { label: "Spend", value: formatCurrency(spendN, groupCurrency) },
@@ -411,8 +411,8 @@ export default function AdGroupDetailScreen() {
               items={[
                 { label: "Clicks", value: formatInt(clicksN) },
                 { label: "Impr.", value: formatInt(imprN) },
-                { label: "CTR", value: imprN > 0 ? formatPercent(ctrN, 2) : "—" },
-                { label: "CVR", value: clicksN > 0 ? formatPercent(cvrN, 1) : "—" },
+                { label: "CTR", value: imprN > 0 ? formatPercent(ctrN, 2) : "-" },
+                { label: "CVR", value: clicksN > 0 ? formatPercent(cvrN, 1) : "-" },
               ]}
             />
             <View style={[styles.metricsSplit, { backgroundColor: t.colors.separator }]} />
@@ -421,8 +421,8 @@ export default function AdGroupDetailScreen() {
             </Text>
             <MetricStrip
               items={[
-                { label: "ROAS", value: salesReady && spendN > 0 ? `${roasN.toFixed(2)}x` : "—" },
-                { label: "CPC", value: clicksN > 0 ? formatCurrency(cpcN, groupCurrency) : "—" },
+                { label: "ROAS", value: salesReady && spendN > 0 ? `${roasN.toFixed(2)}x` : "-" },
+                { label: "CPC", value: clicksN > 0 ? formatCurrency(cpcN, groupCurrency) : "-" },
               ]}
             />
           </View>
@@ -830,7 +830,7 @@ function adGroupMetricItems(item: any, currency: string, t: any) {
     { label: "Ord", value: formatInt(Number(item.total_orders) || 0) },
     {
       label: "ACoS",
-      value: Number(item.total_sales) > 0 ? formatPercent(Number(item.total_acos) || safeDivide(Number(item.total_spend), Number(item.total_sales)) * 100) : "—",
+      value: Number(item.total_sales) > 0 ? formatPercent(Number(item.total_acos) || safeDivide(Number(item.total_spend), Number(item.total_sales)) * 100) : "-",
       color: Number(item.total_sales) > 0 ? toneColor(acosTone(Number(item.total_acos) || 0), t.colors) : t.colors.text_secondary,
     },
   ];
@@ -886,7 +886,7 @@ function KeywordRow({
         >
           <View style={styles.titleRow}>
             <Text style={[t.typography.callout, { color: t.colors.text_primary, fontWeight: "600", flex: 1 }]} numberOfLines={1}>
-              {kw.keyword_text ?? "—"}
+              {kw.keyword_text ?? "-"}
             </Text>
             <MutationTap
               testID={`adgroup-keyword-bid-${kw.id}`}
@@ -1047,7 +1047,7 @@ function SearchTermRow({ item, last, currency, t, onPress, onAddExact, alreadyEx
         </Text>
       </TouchableOpacity>
       <Text style={[t.typography.callout, { color: toneColor(acosTone(acos), t.colors), fontVariant: ["tabular-nums"], marginLeft: spacing.sm }]}>
-        {item.total_sales > 0 ? formatPercent(acos) : "—"}
+        {item.total_sales > 0 ? formatPercent(acos) : "-"}
       </Text>
       <TouchableOpacity
         accessibilityRole="button"

@@ -1,3 +1,4 @@
+import { shouldRetryRead } from "@/src/lib/readRequest";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -613,7 +614,7 @@ export default function CreateCampaignScreen() {
     queryKey: CAMPAIGN_CREATION_BOOKS_QUERY_KEY,
     queryFn: ({ signal }) =>
       withQueryTimeout(fetchCampaignCreationBooks(), CAMPAIGN_CREATION_BOOKS_TIMEOUT_MS, signal),
-    retry: false,
+    retry: shouldRetryRead,
     staleTime: 60_000,
     refetchOnMount: "always",
   });
@@ -998,7 +999,7 @@ export default function CreateCampaignScreen() {
         (existingCampaignsQ.data?.length ?? 0) > 0;
       const alertBody = advertisableHint
         ? softLinked
-          ? `${message}\n\nThis marketplace is linked and may already advertise this book. Retry Refresh — Amazon's eligibility check can flake even when the paperback is in stock.`
+          ? `${message}\n\nThis marketplace is linked and may already advertise this book. Retry Refresh. Amazon's eligibility check can flake even when the paperback is in stock.`
           : `${message}\n\nPick an in-stock, currently published paperback for this marketplace. Unpublished or suppressed ASINs cannot load Amazon suggestions.`
         : message;
       Alert.alert("Couldn't load suggestions", alertBody);
@@ -1189,7 +1190,7 @@ export default function CreateCampaignScreen() {
       if (!sibling) {
         Alert.alert(
           "Paperback needed",
-          "Kindle edition — pick its paperback.",
+          "Kindle edition. Pick its paperback.",
         );
         return;
       }
@@ -2960,8 +2961,8 @@ export default function CreateCampaignScreen() {
                             nickname: (local as { nickname?: string | null }).nickname ?? null,
                             account_name:
                               (local as { account_name?: string | null }).account_name ?? null,
-                            })} · ${marketplace.currencyCode || local.currency_code || "—"}${needsEnable ? " · Enable" : ""}`
-                        : `${countryFlagEmoji(marketplace.countryCode)} ${String(marketplace.countryCode || "").toUpperCase() || "Ads"} · ${marketplace.currencyCode || "—"}`;
+                            })} · ${marketplace.currencyCode || local.currency_code || "-"}${needsEnable ? " · Enable" : ""}`
+                        : `${countryFlagEmoji(marketplace.countryCode)} ${String(marketplace.countryCode || "").toUpperCase() || "Ads"} · ${marketplace.currencyCode || "-"}`;
                       return (
                         <Choice
                           key={`${marketplace.profileId}-${marketplace.id}`}

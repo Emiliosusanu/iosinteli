@@ -47,14 +47,14 @@ export function BookRetailInfo({ edition, snapshot, compact = false, loading = f
           <Text style={[t.typography.caption1, { color: t.colors.text_secondary, fontVariant: ["tabular-nums"] }]}>
             {compact && reviews.rating != null
               ? `${reviews.rating.toFixed(1)}${reviews.reviewCount != null ? ` (${reviews.reviewCount.toLocaleString()})` : ""}`
-              : reviews.reviewCount != null ? reviews.reviewCount.toLocaleString() : reviews.rating != null ? reviews.rating.toFixed(1) : "Reviews —"}
+              : reviews.reviewCount != null ? reviews.reviewCount.toLocaleString() : reviews.rating != null ? reviews.rating.toFixed(1) : "Reviews -"}
             {reviewMarket && reviewMarket !== market ? ` ${reviewMarket}` : ""}
           </Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 7, paddingHorizontal: 6, paddingVertical: 2,
           backgroundColor: !compact && stockLabel && stockTone !== "neutral" ? `${color}12` : "transparent" }} accessible={false}>
           {stockLabel ? <SFSymbol name={stockTone === "good" ? "checkmark.circle.fill" : stockTone === "danger" ? "exclamationmark.circle.fill" : "clock"} size={10} color={color} /> : null}
-          <Text style={[t.typography.caption2, { color }]}>{stockLabel ?? "Stock —"}</Text>
+          <Text style={[t.typography.caption2, { color }]}>{stockLabel ?? "Stock -"}</Text>
         </View>
       </View>
       {!compact ? <Text style={[t.typography.caption2, { color: t.colors.text_tertiary }]}>

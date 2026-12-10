@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { shouldRetryRead } from "./readRequest";
+import { shouldRetryRead, readRetryDelay } from "./readRequest.ts";
 
 /**
  * App-wide QueryClient singleton. Create + Books share keys like
@@ -14,7 +14,9 @@ export const appQueryClient = new QueryClient({
       // that paints Week numbers under Month labels and wrong entities.
       staleTime: 45_000,
       gcTime: 1000 * 60 * 60 * 24,
+      // Reads retry silently with backoff; cached data stays on screen meanwhile.
       retry: shouldRetryRead,
+      retryDelay: readRetryDelay,
       refetchOnWindowFocus: false,
     },
   },

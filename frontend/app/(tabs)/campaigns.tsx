@@ -1,3 +1,5 @@
+import { retryRead } from "@/src/lib/readRequest";
+import { shouldRetryRead } from "@/src/lib/readRequest";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import {
@@ -248,7 +250,7 @@ export default function CampaignsScreen() {
     ...LIST_PERIOD_QUERY_CACHE,
     // Never warm from Overview top-80 — that painted a spend-biased subset as the full list.
     placeholderData: undefined,
-    retry: false,
+    retry: shouldRetryRead,
   });
 
   const showBlockingSpinner = (isPending || !!isPlaceholderData) && campaigns.length === 0;
@@ -379,7 +381,7 @@ export default function CampaignsScreen() {
     try {
       let adj = placementAdj[item.id];
       if (!adj) {
-        const api = await fetchCampaignApi(item.id);
+        const api = await retryRead(() => fetchCampaignApi(item.id));
         adj = api.placementAdjustments ?? {};
         setPlacementAdj((prev) => ({ ...prev, [item.id]: adj! }));
       }
@@ -392,7 +394,7 @@ export default function CampaignsScreen() {
         value: Number(adj[field] ?? 0),
       });
     } catch (error) {
-      alertMutationError(error, "Couldn't load placement bids.");
+      alertMutationError(error, "Placement bids aren't available right now. Try again in a moment.");
     }
   };
 
@@ -679,7 +681,7 @@ export default function CampaignsScreen() {
                         items={[
                           {
                             label: "ACoS",
-                            value: item.sales > 0 ? formatPercent(item.acos ?? 0) : "—",
+                            value: item.sales > 0 ? formatPercent(item.acos ?? 0) : "-",
                             color: toneColor(acosTone(item.acos ?? 0), t.colors),
                           },
                           { label: "Spend", value: formatCurrency(item.spend, rowCurrency, { compact: true }) },
@@ -1086,7 +1088,7 @@ function PlacementSharePills({
           value={
             adjustments
               ? adjustments[field.key] == null || !Number.isFinite(Number(adjustments[field.key]))
-                ? "—"
+                ? "-"
                 : formatPercent(Number(adjustments[field.key]), 0)
               : "Load"
           }

@@ -762,7 +762,7 @@ export default function CreateAdGroupScreen() {
         <SectionCard title={campaign?.name || "Campaign"}>
           <Text style={[t.typography.footnote, { color: t.colors.text_secondary }]}>
             {allowed.includes("auto")
-              ? "This is an automatic campaign — new ad groups use Amazon auto targeting."
+              ? "This is an automatic campaign. New ad groups use Amazon auto targeting."
               : "Choose keyword or product targeting for this manual campaign."}
           </Text>
           <Text
@@ -900,7 +900,7 @@ export default function CreateAdGroupScreen() {
               />
             ) : showNoAdvertised ? (
               <Text style={[t.typography.footnote, { color: t.colors.tone_warning }]}>
-                No advertised ASIN on this campaign — paste targets below, or link a
+                No advertised ASIN on this campaign. Paste targets below, or link a
                 product ad first for Amazon suggestions.
               </Text>
             ) : null}
@@ -1104,7 +1104,7 @@ export default function CreateAdGroupScreen() {
                       { color: t.colors.text_secondary, marginBottom: spacing.sm },
                     ]}
                   >
-                    No Amazon suggestions right now — paste below.
+                    No Amazon suggestions right now. Paste below.
                   </Text>
                 ) : null}
                 {effectiveTargeting === "keywords"

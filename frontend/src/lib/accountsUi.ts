@@ -27,8 +27,8 @@ export function enabledStatusLabel(enabled: boolean): "Enabled" | "Disabled" {
   return enabled ? "Enabled" : "Disabled";
 }
 
-export function viewStatusLabel(inView: boolean): "In view" | "—" {
-  return inView ? "In view" : "—";
+export function viewStatusLabel(inView: boolean): "In view" | "-" {
+  return inView ? "In view" : "-";
 }
 
 export function disableConfirmTitle(name: string): string {

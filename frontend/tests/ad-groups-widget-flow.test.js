@@ -7,6 +7,7 @@ import { enabledSelectedProfileIds } from '../src/lib/booksProfileScope.ts';
 import { matchesEntityStateFilter, statusLabel } from '../src/lib/campaigns.ts';
 import { compareByAcosAscending, compareByAcosSpendImpressionsSync } from '../src/lib/overviewWidgets.ts';
 import { overviewReadLabel } from '../src/lib/overviewReadEvidence.ts';
+import { shouldRetryRead } from '../src/lib/readRequest.ts';
 import { withAbortableQueryTimeout, withQueryTimeout } from '../src/lib/queryTimeout.ts';
 
 const source = readFileSync(new URL('../app/more/ad-groups.tsx', import.meta.url), 'utf8');
@@ -33,7 +34,7 @@ function harness() {
     fetchOverviewActiveAdGroups: async (ids, opts) => { h.reads.push({ kind: 'active', ids, opts }); return []; },
     fetchAdGroups: async (ids, campaign, opts) => { h.reads.push({ kind: 'legacy', ids, opts }); return []; },
     emptyCopy: () => ({ title: 'empty' }), Haptics: { ImpactFeedbackStyle: {}, impactAsync() {} }, Platform: { OS: 'ios' },
-    isHomeQueryTimeout: () => false,
+    isHomeQueryTimeout: () => false, shouldRetryRead,
   };
   for (const name of ['SubScreen', 'EmptyState', 'FilterChrome', 'FilterSearchRow', 'View', 'IOSSearchBar', 'FilterIconButton', 'IOSSegmentedControl', 'ActiveFilterRow',
     'ActiveFilterChip', 'Text', 'ScreenSpinner', 'RetryState', 'FlatList', 'RefreshControl', 'Modal', 'SortSheetBody']) env[name] = name;
@@ -56,7 +57,7 @@ test('Home handoff reads the same authorized parent-aware period source, includi
   assert.equal(h.reads[0].opts.end, h.app.dateRange.end);
   assert.equal(h.reads[0].opts.limit, 500);
   assert.equal(h.reads[0].opts.signal.aborted, true); // Wrapper closes transport ownership on settlement.
-  assert.equal(h.query.enabled, true); assert.equal(h.query.retry, false);
+  assert.equal(h.query.enabled, true); assert.equal(typeof h.query.retry, 'function');
   assert.deepEqual(Array.from(h.query.queryKey).slice(0, 3), ['ad-groups-list-v2', 'owner', 'self']);
   assert.ok(find(h, 'ad-groups-filter-chip-parents'));
 });

@@ -197,7 +197,7 @@ export function VerifiedAmount({
   format,
   color,
   mode = "crossfade",
-  placeholder = "—",
+  placeholder = "-",
   style,
   ...props
 }: Omit<TextProps, "children"> & {

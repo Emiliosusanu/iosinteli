@@ -106,7 +106,7 @@ export function parseAction(raw: unknown): Record<string, unknown> | null {
 
 function formatMetricNumber(metric: string, value: unknown, currency: string): string {
   const n = Number(value);
-  if (!Number.isFinite(n)) return String(value ?? "—");
+  if (!Number.isFinite(n)) return String(value ?? "-");
   if (PERCENT_METRICS.has(metric)) return formatPercent(n, Number.isInteger(n) ? 0 : 1);
   if (MONEY_METRICS.has(metric)) return formatCurrency(n, currency);
   if (COUNT_METRICS.has(metric)) return formatInt(n);

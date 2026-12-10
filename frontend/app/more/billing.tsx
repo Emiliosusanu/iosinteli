@@ -1,3 +1,4 @@
+import { shouldRetryRead } from "@/src/lib/readRequest";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -78,7 +79,7 @@ export default function BillingScreen() {
     queryFn: fetchPricingPlans,
     enabled,
     staleTime: 60_000,
-    retry: 1,
+    retry: shouldRetryRead,
   });
 
   const storeProductsQ = useQuery({
@@ -86,7 +87,7 @@ export default function BillingScreen() {
     queryFn: getStoreProducts,
     enabled: enabled && isStoreKitAvailable(),
     staleTime: 5 * 60_000,
-    retry: 1,
+    retry: shouldRetryRead,
   });
 
   const refetchBilling = useCallback(() => {
@@ -279,11 +280,6 @@ export default function BillingScreen() {
             <Text style={[t.typography.body, { color: t.colors.text_primary }]}>
               {subscriptionLabel}
             </Text>
-            {currentPlanQ.nestPlan?.isTrial ? (
-              <Text style={[t.typography.footnote, { color: t.colors.text_secondary }]}>
-                Trial
-              </Text>
-            ) : null}
           </View>
           {currentPlanQ.isError ? (
             <Pressable

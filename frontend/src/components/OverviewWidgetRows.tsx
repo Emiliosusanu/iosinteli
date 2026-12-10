@@ -15,7 +15,7 @@ import { optionalMetric } from "@/src/lib/metricEvidence";
 
 function observedCount(value: unknown, allowNegative = false): string {
   const count = optionalMetric(value, allowNegative);
-  return count == null ? "—" : formatInt(count);
+  return count == null ? "-" : formatInt(count);
 }
 
 const ROW = StyleSheet.create({
@@ -83,7 +83,7 @@ export function KeywordWidgetRow({
             },
           ]}
         >
-          {hasSales ? formatPercent(acos) : "—"}
+          {hasSales ? formatPercent(acos) : "-"}
         </Text>
       </View>
     </TouchableOpacity>
@@ -125,7 +125,7 @@ export function SearchTermWidgetRow({
             { color: hasSales ? toneColor(acosTone(acos), t.colors) : t.colors.tone_danger },
           ]}
         >
-          {hasSales ? formatPercent(acos) : "—"}
+          {hasSales ? formatPercent(acos) : "-"}
         </Text>
       </View>
     </>
@@ -181,7 +181,7 @@ export function CampaignWidgetRow({
             },
           ]}
         >
-          {campaign.sales > 0 ? formatPercent(campaign.acos ?? 0) : "—"}
+          {campaign.sales > 0 ? formatPercent(campaign.acos ?? 0) : "-"}
         </Text>
       </View>
     </TouchableOpacity>
@@ -215,7 +215,7 @@ export function AdGroupWidgetRow({
         </Text>
       </View>
       <Text style={[t.typography.metric_compact, { color: hasSales ? toneColor(acosTone(acos), t.colors) : t.colors.text_secondary }]}>
-        {hasSales ? formatPercent(acos) : "—"}
+        {hasSales ? formatPercent(acos) : "-"}
       </Text>
     </TouchableOpacity>
   );
@@ -246,7 +246,7 @@ export function BookWidgetRow({
     ? `${resolvedNet >= 0 ? "+" : ""}${formatCurrency(resolvedNet, currency)}`
     : bookKdpAvailable
       ? formatCurrency(book.royalties!, currency, { compact: true })
-      : "—";
+      : "-";
   const rightMetricColor =
     bookNetReady && resolvedNet != null
       ? resolvedNet >= 0
@@ -286,7 +286,7 @@ export function BookWidgetRow({
           {formatCurrency(book.spend, currency, { compact: true })} · {formatInt(book.orders)} orders
           {book.clicks != null ? ` · ${observedCount(book.clicks)} clicks` : ""} ·{" "}
           <Text style={{ color: book.sales > 0 ? toneColor(hasAuthoritativeBreakEven(book.breakeven_acos) ? acosTone(book.acos, book.breakeven_acos) : "inactive", t.colors) : t.colors.text_secondary }}>
-            {book.sales > 0 ? formatPercent(book.acos) : "—"} ACoS
+            {book.sales > 0 ? formatPercent(book.acos) : "-"} ACoS
           </Text>
         </Text>
       </View>
@@ -339,7 +339,7 @@ export function PlacementMixV2({
                 {row.label}
               </Text>
               <Text style={[t.typography.metric_compact, { color: row.sales > 0 ? toneColor(acosTone(row.acos), t.colors) : t.colors.text_tertiary }]}>
-                {row.sales > 0 ? formatPercent(row.acos, 0) : "—"}
+                {row.sales > 0 ? formatPercent(row.acos, 0) : "-"}
               </Text>
             </View>
             <View style={{ height: 6, borderRadius: 3, backgroundColor: t.colors.background_tertiary, overflow: "hidden" }}>

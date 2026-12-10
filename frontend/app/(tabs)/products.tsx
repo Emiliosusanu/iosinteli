@@ -19,7 +19,7 @@ import { BooksReadError, fetchKdpRoyaltiesRange, fetchTopBooksRange, type TopBoo
 import { fallbackAsinCoverUrl } from "@/src/lib/targeting";
 import { BookCover } from "@/src/components/BookCover";
 import { BookRetailInfo } from "@/src/components/BookRetailInfo";
-import { shouldRetryBooksRead } from "@/src/lib/booksReadRecovery";
+import { shouldRetryRead } from "@/src/lib/readRequest";
 import { bookRetailWindow } from "@/src/lib/bookRetailWindow";
 import { bookRetailAsins, bookRetailStockLabel, primaryBookRetailEdition, type BookRetailSnapshot } from "@/src/lib/bookRetailMetadata";
 import { preferEditionTitle } from "@/src/lib/booksListActivity";
@@ -258,7 +258,7 @@ export default function ProductsScreen() {
     placeholderData: sameScopeWarmPlaceholder(
       queryClient.getQueryData<TopBookRow[]>(overviewBooksKey),
     ),
-    retry: shouldRetryBooksRead,
+    retry: shouldRetryRead,
     retryDelay: attempt => Math.min(5000 * 2 ** attempt, 20_000),
     meta: financialQueryMeta(),
   });
@@ -677,7 +677,7 @@ const ProductCard = React.memo(function ProductCard({
                 adjustsFontSizeToFit={false}
                 maxFontSizeMultiplier={1.3}
               >
-                {resolvedNet == null ? "—" : `${netPos ? "+" : ""}${formatCurrency(resolvedNet, currency, { compact: true })}`}
+                {resolvedNet == null ? "-" : `${netPos ? "+" : ""}${formatCurrency(resolvedNet, currency, { compact: true })}`}
               </Text>
               <Text
                 style={[
@@ -711,13 +711,13 @@ const ProductCard = React.memo(function ProductCard({
             <MetricStrip
               variant="book"
               items={[
-                { label: "Royalties", value: kdpAvailable ? formatCurrency(item.royalties!, currency, { compact: true }) : "—", color: kdpAvailable ? t.colors.tone_good : t.colors.text_tertiary },
-                { label: "Spend", value: adsReady ? formatCurrency(item.spend, currency, { compact: true }) : "—" },
+                { label: "Royalties", value: kdpAvailable ? formatCurrency(item.royalties!, currency, { compact: true }) : "-", color: kdpAvailable ? t.colors.tone_good : t.colors.text_tertiary },
+                { label: "Spend", value: adsReady ? formatCurrency(item.spend, currency, { compact: true }) : "-" },
                 { label: item.orders_source === "kdp" ? "KDP units" : "Ad orders",
-                  value: item.orders_state === "missing" || (item.orders_source !== "kdp" && !adsReady) ? "—" : formatInt(item.orders) },
+                  value: item.orders_state === "missing" || (item.orders_source !== "kdp" && !adsReady) ? "-" : formatInt(item.orders) },
                 {
                   label: "ACoS",
-                  value: adsReady && item.sales > 0 ? formatPercent(item.acos) : "—",
+                  value: adsReady && item.sales > 0 ? formatPercent(item.acos) : "-",
                   color: toneColor(tone, t.colors),
                 },
               ]}

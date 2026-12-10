@@ -709,7 +709,7 @@ export function paperbackEditionStockCaption(input: {
         ? `Linked profile · not reconfirmed`
         : `In stock · ${displayProfileCount} profile${displayProfileCount === 1 ? "" : "s"}`;
     }
-    if (liveStatus === "error") return "Check failed — retry";
+    if (liveStatus === "error") return "Check failed. Retry";
     if (liveStatus === "pending" || adsStockSoftListed(book)) return "Checking…";
     return "No profile";
   }
@@ -719,7 +719,7 @@ export function paperbackEditionStockCaption(input: {
   // Non-selected rows: show Nest bulk evidence before tap — never wait for
   // the live /marketplaces probe that only runs after selectBook.
   if (liveStatus === "pending") return "Checking…";
-  if (liveStatus === "error") return "Check failed — retry";
+  if (liveStatus === "error") return "Check failed. Retry";
   if (adsStockSoftListed(book)) return "Linked · not reconfirmed";
   const evidence = String(book.availabilityEvidence ?? "")
     .trim()

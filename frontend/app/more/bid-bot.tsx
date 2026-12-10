@@ -1,3 +1,4 @@
+import { shouldRetryRead } from "@/src/lib/readRequest";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -150,12 +151,12 @@ function autoModeTone(mode?: string | null): "inactive" | "good" | "warning" {
 }
 
 function formatPlacements(value?: PlacementAdjustments): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const parts: string[] = [];
   if (value.top_of_search != null) parts.push(`ToS ${value.top_of_search}%`);
   if (value.product_pages != null) parts.push(`PP ${value.product_pages}%`);
   if (value.rest_of_search != null) parts.push(`RoS ${value.rest_of_search}%`);
-  return parts.join(" · ") || "—";
+  return parts.join(" · ") || "-";
 }
 
 function placementKey(row: PlacementRecommendation, index: number): string {
@@ -249,7 +250,7 @@ export default function BidBotScreen() {
     queryKey: bidBotStatusQueryKey(user?.id, adminFilterUserId),
     queryFn: () => withBidBotReadTimeout(fetchBidEngineStatus(readFilterUserId)),
     enabled: readsEnabled,
-    retry: false,
+    retry: shouldRetryRead,
     staleTime: 0,
     placeholderData: undefined,
   });
@@ -257,7 +258,7 @@ export default function BidBotScreen() {
     queryKey: bidBotSettingsQueryKey(user?.id, adminFilterUserId),
     queryFn: () => withBidBotReadTimeout(fetchBidEngineSettings(readFilterUserId)),
     enabled: readsEnabled,
-    retry: false,
+    retry: shouldRetryRead,
     staleTime: 0,
     placeholderData: undefined,
   });
@@ -265,7 +266,7 @@ export default function BidBotScreen() {
     queryKey: bidBotRecsQueryKey(user?.id, adminFilterUserId),
     queryFn: () => withBidBotReadTimeout(loadPendingBidRecommendations(readFilterUserId)),
     enabled: readsEnabled,
-    retry: false,
+    retry: shouldRetryRead,
     staleTime: 0,
     placeholderData: undefined,
   });
@@ -273,7 +274,7 @@ export default function BidBotScreen() {
     queryKey: bidBotPlacementsQueryKey(user?.id, adminFilterUserId),
     queryFn: () => withBidBotReadTimeout(fetchPlacementRecommendations(readFilterUserId)),
     enabled: readsEnabled,
-    retry: false,
+    retry: shouldRetryRead,
     staleTime: 0,
     placeholderData: undefined,
   });
@@ -281,7 +282,7 @@ export default function BidBotScreen() {
     queryKey: bidBotApplyLogQueryKey(user?.id, adminFilterUserId),
     queryFn: () => withBidBotReadTimeout(fetchBidEngineApplyLog({ filterUserId: readFilterUserId })),
     enabled: readsEnabled,
-    retry: false,
+    retry: shouldRetryRead,
     staleTime: 0,
     placeholderData: undefined,
   });
@@ -779,13 +780,13 @@ export default function BidBotScreen() {
               <View style={styles.readRow}>
                 <Text style={[growType(t.typography.body), { color: t.colors.text_primary }]}>Account min bid</Text>
                 <Text testID="bid-bot-min-bid" style={[growType(t.typography.body), { color: t.colors.text_secondary }]}>
-                  {settingsReady && settingsQ.data?.minBid != null ? formatBidAmount(settingsQ.data.minBid) : "—"}
+                  {settingsReady && settingsQ.data?.minBid != null ? formatBidAmount(settingsQ.data.minBid) : "-"}
                 </Text>
               </View>
               <View style={styles.readRow}>
                 <Text style={[growType(t.typography.body), { color: t.colors.text_primary }]}>Account max bid</Text>
                 <Text testID="bid-bot-max-bid" style={[growType(t.typography.body), { color: t.colors.text_secondary }]}>
-                  {settingsReady && settingsQ.data?.maxBid != null ? formatBidAmount(settingsQ.data.maxBid) : "—"}
+                  {settingsReady && settingsQ.data?.maxBid != null ? formatBidAmount(settingsQ.data.maxBid) : "-"}
                 </Text>
               </View>
               <Text style={[growType(t.typography.caption1), { color: t.colors.text_tertiary, marginTop: 4 }]}>

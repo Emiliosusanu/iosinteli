@@ -755,7 +755,7 @@ test("Iceland-style existing_product_ad is Verify/search soft-allow, not primary
       usingFallback: false,
       liveStatus: "error",
     }),
-    "Check failed — retry",
+    "Check failed. Retry",
   );
   assert.match(
     marketplaceFallbackHint({ profileCount: 1 }),

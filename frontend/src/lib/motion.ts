@@ -24,7 +24,7 @@ export const PRESS_SCALE = 0.972;
 
 export function isPlaceholderMetric(value: string | null | undefined): boolean {
   const next = (value ?? "").trim();
-  return next.length === 0 || next === "—" || next === "–";
+  return next.length === 0 || next === "-" || next === "–" || next === "—";
 }
 
 /** Crossfade verified strings. Never invent a $0 start. */

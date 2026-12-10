@@ -76,12 +76,12 @@ test('scope cancellation rejects head and tail, aborts their signals and rejects
   } finally {q.clear();}
 });
 
-test('SQL 57014 is never retried automatically; manual retry keeps the same key and filters',async()=>{
+test('SQL 57014 retries silently a bounded number of times; manual retry keeps the same key and filters',async()=>{
   const q=client();let calls=0;
   const options=targetingPageQueryOptions(scope,1,null,async()=>{calls++;throw {code:'57014'};});
   try {
-    await assert.rejects(q.fetchQuery(options));assert.equal(calls,1);
-    await assert.rejects(q.fetchQuery(options));assert.equal(calls,2);
+    await assert.rejects(q.fetchQuery(options));assert.equal(calls,4);
+    await assert.rejects(q.fetchQuery(options));assert.equal(calls,8);
     assert.equal(q.getQueryCache().getAll().length,1);
   } finally {q.clear();}
 });
@@ -100,7 +100,7 @@ test('timeout disables polling, reconnect and focus refresh without disabling ma
     assert.equal(targetingCanAutoRefresh(new TypeError('Network request failed')),true);
     const source=readFileSync(new URL('../app/(tabs)/targeting.tsx',import.meta.url),'utf8');
     assert.match(source,/refetchInterval: \(query\) =>[^\n]*targetingCanAutoRefresh\(query.state.error\)/);
-    await assert.rejects(q.fetchQuery(options));assert.equal(calls,2);
+    await assert.rejects(q.fetchQuery(options));assert.equal(calls,8);
   } finally {q.clear();}
 });
 

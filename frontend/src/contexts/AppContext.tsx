@@ -1,3 +1,4 @@
+import { shouldRetryRead } from "@/src/lib/readRequest";
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { Alert, AppState } from "react-native";
 import { storage } from "@/src/utils/storage";
@@ -244,7 +245,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     queryFn: () => withQueryTimeout(hasNestToken(), 3_000),
     enabled: !!user?.id && authState === "authenticated" && !guestMode,
     staleTime: 15_000,
-    retry: false,
+    retry: shouldRetryRead,
   });
 
   useEffect(() => {
@@ -257,7 +258,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     queryKey: ["admin-users", user?.id],
     queryFn: fetchNestUsers,
     enabled: !!user?.id && authState === "authenticated" && !guestMode && nestReady,
-    retry: false,
+    retry: shouldRetryRead,
     staleTime: 5 * 60_000,
   });
   const adminUsers = adminUsersQuery.data ?? [];
@@ -307,7 +308,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       (guestMode || !adminFilterUserId || nestTokenFetched),
     staleTime: 60_000,
     refetchOnMount: "always",
-    retry: false,
+    retry: shouldRetryRead,
   });
 
   const profileReadMarkRef = useRef("");

@@ -164,7 +164,7 @@ export default function RuleDetailScreen() {
 
         <View style={[styles.counts, { backgroundColor: t.colors.background_secondary, borderColor: t.colors.border }]}>
           <Count label="Matched" value={formatInt(reportedMatched)} t={t} />
-          <Count label="Recorded changes" value={changed == null ? "—" : formatInt(changed)} t={t} />
+          <Count label="Recorded changes" value={changed == null ? "-" : formatInt(changed)} t={t} />
           <Count label="Failed" value={formatInt(failed)} emphasize={failed > 0} t={t} />
           {evaluated != null ? <Count label="Evaluated" value={formatInt(evaluated)} t={t} /> : null}
         </View>

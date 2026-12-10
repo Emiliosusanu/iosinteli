@@ -182,7 +182,7 @@ test("Format mix widget gated on USD-comparable currency", () => {
 test("hero ACoS refuses 0% when sales are 0", () => {
   const home = readFileSync(new URL("../app/(tabs)/index.tsx", import.meta.url), "utf8");
   assert.match(home, /heroSales \?\? 0\) > 0/);
-  assert.match(home, /acosDisplayAmount == null \? "—"/);
+  assert.match(home, /acosDisplayAmount == null \? "-"/);
 });
 
 test("legacy: basic ACoS direction still holds when all rows convert", () => {

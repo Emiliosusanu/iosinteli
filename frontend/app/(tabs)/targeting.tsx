@@ -1,3 +1,4 @@
+import { retryRead } from "@/src/lib/readRequest";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -328,7 +329,7 @@ function formatPlacementAdjustmentValue(
 ): string {
   if (!adjustments) return "…";
   const raw = adjustments[field];
-  if (raw == null || !Number.isFinite(Number(raw))) return "—";
+  if (raw == null || !Number.isFinite(Number(raw))) return "-";
   return formatPercent(Number(raw), 0);
 }
 
@@ -337,7 +338,7 @@ function targetingMetricItems(item: any, currency: string, t: any) {
   return [
     {
       label: "ACoS",
-      value: m.sales > 0 ? formatPercent(m.acos) : "—",
+      value: m.sales > 0 ? formatPercent(m.acos) : "-",
       color: toneColor(acosTone(m.acos), t.colors),
     },
     { label: "Spend", value: formatCurrency(m.spend, currency, { compact: true }) },
@@ -1175,7 +1176,7 @@ export default function TargetingScreen() {
     try {
       let adj = placementAdj[campaignId];
       if (!adj) {
-        const api = await fetchCampaignApi(campaignId);
+        const api = await retryRead(() => fetchCampaignApi(campaignId));
         adj = api.placementAdjustments ?? {};
         setPlacementAdj((prev) => ({ ...prev, [campaignId]: adj! }));
       }
@@ -1189,7 +1190,7 @@ export default function TargetingScreen() {
         value: knownAdj,
       });
     } catch (error) {
-      alertMutationError(error, "Couldn't load placement bids.");
+      alertMutationError(error, "Placement bids aren't available right now. Try again in a moment.");
     }
   };
 
@@ -1597,7 +1598,7 @@ export default function TargetingScreen() {
       await refreshOutboxCounts();
       Alert.alert(
         "Writing to Amazon Ads",
-        `${count} change${count === 1 ? "" : "s"} queued on this iPhone. Not confirmed on Amazon yet — the app keeps retrying until Amazon accepts, or restores the previous value if Amazon rejects.${skipNote}`,
+        `${count} change${count === 1 ? "" : "s"} queued on this iPhone. Not confirmed on Amazon yet. The app keeps retrying until Amazon accepts, or restores the previous value if Amazon rejects.${skipNote}`,
       );
       void drainBulkOutbox().then(() => refreshOutboxCounts());
     } catch (error) {
@@ -1897,7 +1898,7 @@ export default function TargetingScreen() {
             testID="targeting-view-as-write-warning"
             style={[t.typography.caption2, { color: t.colors.tone_warning }]}
           >
-            Viewing customer — edits off
+            Viewing customer: edits off
           </Text>
         ) : null}
         {selectMode || selectedIds.length > 0 ? (
@@ -2952,7 +2953,7 @@ function FilterSheetFields({
                         })
                       }
                       keyboardType="decimal-pad"
-                      placeholder="—"
+                      placeholder="-"
                       placeholderTextColor={t.colors.text_tertiary}
                       accessibilityLabel={bidDisabled ? `${label}, not used on Placement` : label}
                       style={[
@@ -3032,7 +3033,7 @@ function KeywordRow({
     matchTypeSpoken(item.match_type),
     status.tone !== "inactive" && status.tone !== "good" ? status.label : null,
     enabledSpoken(item.status === "enabled"),
-    `ACoS ${sales > 0 ? formatPercent(Number(item.total_acos)) : "—"}`,
+    `ACoS ${sales > 0 ? formatPercent(Number(item.total_acos)) : "-"}`,
   ]);
   const cooldown = getEntityBidCooldown(item, entityCooldownHours);
   return (
@@ -3095,7 +3096,7 @@ function KeywordRow({
               ]}
               numberOfLines={2}
             >
-              {item.keyword_text ?? "—"}
+              {item.keyword_text ?? "-"}
             </Text>
             <ResponderBox>
               <MutationTap
@@ -3192,7 +3193,7 @@ function ProductTargetRow({
     target.isAuto || category ? target.label : formatMatchTypeLabel(target.label) || target.label,
     status.tone !== "inactive" && status.tone !== "good" ? status.label : null,
     enabledSpoken(item.state === "enabled"),
-    `ACoS ${sales > 0 ? formatPercent(Number(item.total_acos)) : "—"}`,
+    `ACoS ${sales > 0 ? formatPercent(Number(item.total_acos)) : "-"}`,
   ]);
   const cooldown = getEntityBidCooldown(item, entityCooldownHours);
   const titleMissing = displayTitle === "Title unavailable" || displayTitle === coverAsin;

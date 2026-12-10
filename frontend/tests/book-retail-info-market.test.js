@@ -37,11 +37,11 @@ test('detail uses the same single-market summary and keeps actual separate obser
 });
 test('missing primary-market data stays unknown and does not borrow foreign values or invent zero',()=>{
  const tree=render({compact:true,activeMarketplaceCodes:['DE']});
- assert.match(text(tree),/Reviews —/);assert.match(text(tree),/Stock —/);assert.doesNotMatch(text(tree),/400|100|In stock|Out of stock|0 reviews/);
+ assert.match(text(tree),/Reviews -/);assert.match(text(tree),/Stock -/);assert.doesNotMatch(text(tree),/400|100|In stock|Out of stock|0 reviews/);
 });
 test('pending unknown listing has compact placeholders and honest updating VoiceOver',()=>{
  const tree=render({compact:true,activeMarketplaceCodes:['US'],snapshot:{...us,rating:null,reviewCount:null,stockStatus:null,retailPending:true}});
- assert.match(text(tree),/Reviews —/);assert.match(text(tree),/Stock —/);assert.doesNotMatch(text(tree),/Loading|In stock|0 reviews/);
+ assert.match(text(tree),/Reviews -/);assert.match(text(tree),/Stock -/);assert.doesNotMatch(text(tree),/Loading|In stock|0 reviews/);
  assert.match(tree.props.accessibilityLabel,/Reviews updating/);assert.match(tree.props.accessibilityLabel,/Stock updating/);
 });
 test('known stock and explicit zero reviews remain visible during refresh',()=>{

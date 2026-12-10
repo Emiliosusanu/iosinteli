@@ -98,7 +98,7 @@ export function syncStatusLabel(status: string | null | undefined): string {
     case "in_progress":
       return "In progress";
     default:
-      return status?.trim() ? status : "—";
+      return status?.trim() ? status : "-";
   }
 }
 
@@ -189,13 +189,13 @@ export const AMS_SECTION_TITLE = "Marketing Stream";
 export const AMS_SECTION_SUBTITLE = "Not refreshed by Sync now";
 
 export const RECORDS_FOOTNOTE =
-  "Writes in this window — not catalog size.";
+  "Writes in this window, not catalog size.";
 
 export const CANCEL_CONFIRM_TITLE = "Cancel sync?";
 export const CANCEL_CONFIRM_MESSAGE =
   "Stops the current job. Imported data stays.";
 
-export const VIEWING_CUSTOMER_BANNER = "Viewing customer — Sync off";
+export const VIEWING_CUSTOMER_BANNER = "Viewing customer: Sync off";
 
 export const REFRESH_A11Y_LABEL = "Refresh status and logs";
 export const REFRESH_A11Y_HINT = "Refreshes status and logs. Does not start sync.";
@@ -210,9 +210,9 @@ export function formatSyncWhen(
   now = Date.now(),
   opts?: { spoken?: boolean },
 ): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const time = new Date(iso).getTime();
-  if (Number.isNaN(time)) return "—";
+  if (Number.isNaN(time)) return "-";
   const spoken = !!opts?.spoken;
   const mins = Math.round(Math.abs(now - time) / 60_000);
   if (mins < 1) return "just now";

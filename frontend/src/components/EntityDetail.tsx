@@ -218,7 +218,7 @@ export function EntityPerformance({
           items={[
             {
               label: "ACoS",
-              value: sales > 0 ? formatPercent(acos) : "—",
+              value: sales > 0 ? formatPercent(acos) : "-",
               color: toneColor(acosTone(acos), t.colors),
             },
             { label: "Spend", value: formatCurrency(spend, currency) },
@@ -236,15 +236,15 @@ export function EntityPerformance({
           items={[
             { label: "Clicks", value: formatInt(clicks) },
             { label: "Impr.", value: formatInt(impressions) },
-            { label: "CTR", value: impressions > 0 ? formatPercent(ctr, 2) : "—" },
-            { label: "CVR", value: clicks > 0 ? formatPercent(cvr, 1) : "—" },
+            { label: "CTR", value: impressions > 0 ? formatPercent(ctr, 2) : "-" },
+            { label: "CVR", value: clicks > 0 ? formatPercent(cvr, 1) : "-" },
           ]}
         />
         <View style={[styles.metricsSplit, { backgroundColor: t.colors.separator }]} />
         <MetricStrip
           items={[
-            { label: "ROAS", value: spend > 0 ? `${roas.toFixed(2)}x` : "—" },
-            { label: "CPC", value: clicks > 0 ? formatCurrency(cpc, currency) : "—" },
+            { label: "ROAS", value: spend > 0 ? `${roas.toFixed(2)}x` : "-" },
+            { label: "CPC", value: clicks > 0 ? formatCurrency(cpc, currency) : "-" },
           ]}
         />
       </View>

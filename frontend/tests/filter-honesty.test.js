@@ -10,10 +10,10 @@ const dashboardApi = readFileSync(new URL("../src/lib/dashboardApi.ts", import.m
 const placementMetrics = readFileSync(new URL("../src/lib/placementMetrics.ts", import.meta.url), "utf8");
 
 test("missing placement mix / percent is an em dash, never fake 0%", () => {
-  assert.equal(formatOptionalPercent(null, 0), "—");
-  assert.equal(formatOptionalPercent(undefined, 0), "—");
-  assert.equal(formatOptionalPercent("", 0), "—");
-  assert.equal(formatOptionalPercent(Number.NaN, 0), "—");
+  assert.equal(formatOptionalPercent(null, 0), "-");
+  assert.equal(formatOptionalPercent(undefined, 0), "-");
+  assert.equal(formatOptionalPercent("", 0), "-");
+  assert.equal(formatOptionalPercent(Number.NaN, 0), "-");
   assert.equal(formatOptionalPercent(0, 0), "0%");
   assert.equal(formatOptionalPercent(12.4, 0), "12%");
 });
@@ -272,7 +272,7 @@ test("bulk and filter UI never imply Amazon-confirmed or fake empty from bid ran
   assert.match(targeting, /never invent a 500-cap story/);
   assert.match(queries, /Not an Amazon write limit/);
   const mutations = readFileSync(new URL("../src/components/Mutations.tsx", import.meta.url), "utf8");
-  assert.match(mutations, /Queues a write to Amazon Ads — not confirmed until Amazon accepts/);
+  assert.match(mutations, /Queues a write to Amazon Ads. Not confirmed until Amazon accepts/);
   // BidBudgetEditor prompt/sheet must not claim a confirmed Amazon write.
   assert.match(mutations, /Shown value \$\{formatCurrency\(value, currency\)\}\. Minimum/);
   assert.doesNotMatch(

@@ -362,7 +362,7 @@ test("list cap 500 is fetch-only — not Amazon write ceiling; entities not sile
   // Empty states distinguish load error vs filter miss vs no data
   assert.match(targeting, /emptyCopy|No keywords|No campaigns|No product/);
   assert.match(targeting, /Try All/);
-  assert.match(targeting, /Viewing customer — edits off/);
+  assert.match(targeting, /Viewing customer: edits off/);
 });
 
 test("stress sort: ACoS / bid high→low on period metrics", () => {

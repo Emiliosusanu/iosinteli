@@ -28,8 +28,8 @@ test("motion tokens match the premium duration bands", () => {
 });
 
 test("verified metrics do not invent a zero start", () => {
-  assert.equal(isPlaceholderMetric("—"), true);
-  assert.equal(shouldCrossfadeMetric("—", "$9.11"), false);
+  assert.equal(isPlaceholderMetric("-"), true);
+  assert.equal(shouldCrossfadeMetric("-", "$9.11"), false);
   assert.equal(shouldCrossfadeMetric("$8.38", "$9.11"), true);
   assert.equal(shouldCrossfadeMetric("$0.00", "$9.11"), true);
   assert.equal(shouldCrossfadeMetric("$8.38", "$8.38"), false);

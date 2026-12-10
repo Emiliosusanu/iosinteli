@@ -11,7 +11,7 @@ test('server statement timeout objects are recognized without claiming offline o
   const source=readFileSync(new URL('../app/(tabs)/targeting.tsx',import.meta.url),'utf8');
   assert.match(source,/systemImage=\{isHomeQueryTimeout\(activeQuery.error\) \? "clock"/);
   assert.match(source,/TERMINAL_READ_TIMEOUT_SUBTITLE/);
-  assert.match(readFileSync(new URL('../src/lib/loadErrorCopy.ts', import.meta.url), 'utf8'), /This read timed out and was not sent again/);
+  assert.match(readFileSync(new URL('../src/lib/loadErrorCopy.ts', import.meta.url), 'utf8'), /taking longer than usual/);
   assert.match(source,/onRetry=/);
   const home = readFileSync(new URL('../app/(tabs)/index.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(home, /retryOnceOnStatementTimeout/);

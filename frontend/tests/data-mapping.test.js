@@ -28,7 +28,7 @@ test("critical calculation helpers handle safe division and money formatting", (
   assert.equal(safeDivide(10, 2), 5);
   assert.equal(safeDivide(10, 0), 0);
   assert.equal(formatCurrency(1234.5, "EUR"), "€1,234.50");
-  assert.equal(formatCurrency(Number.NaN, "USD"), "$—");
+  assert.equal(formatCurrency(Number.NaN, "USD"), "$-");
 });
 
 test("date range helpers produce stable inclusive previous ranges", () => {

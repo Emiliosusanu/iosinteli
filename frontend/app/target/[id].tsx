@@ -100,7 +100,7 @@ export default function TargetDetailScreen() {
   }
 
   const resolvedBid = readTargetBid(item);
-  const bidLabel = resolvedBid != null ? formatCurrency(resolvedBid, primaryCurrency) : "—";
+  const bidLabel = resolvedBid != null ? formatCurrency(resolvedBid, primaryCurrency) : "-";
 
   return (
     <SubScreen title={displayTitle} showDateRange>

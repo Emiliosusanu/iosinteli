@@ -87,7 +87,7 @@ export default function KeywordDetailScreen() {
     );
   }
 
-  const bidLabel = item.bid_amount ? formatCurrency(Number(item.bid_amount), primaryCurrency) : "—";
+  const bidLabel = item.bid_amount ? formatCurrency(Number(item.bid_amount), primaryCurrency) : "-";
 
   return (
     <SubScreen title={item.keyword_text ?? "Keyword"} showDateRange>
@@ -122,7 +122,7 @@ export default function KeywordDetailScreen() {
                 ])}
               >
                 <Text style={[t.typography.headline, { color: t.colors.text_primary }]}>
-                  {item.keyword_text ?? "—"}
+                  {item.keyword_text ?? "-"}
                 </Text>
                 <View style={styles.metaRow}>
                   <ToneDot value={Number(item.total_acos)} />

@@ -305,8 +305,8 @@ export function BidBudgetEditor({
       title,
       message:
         kind === "percent"
-          ? `Enter ${min}–${max}%. Queues a write to Amazon Ads — not confirmed until Amazon accepts.`
-          : `Shown value ${formatCurrency(value, currency)}. Minimum ${formatCurrency(min, currency)}. Queues a write to Amazon Ads — not confirmed until Amazon accepts.`,
+          ? `Enter ${min}–${max}%. Queues a write to Amazon Ads. Not confirmed until Amazon accepts.`
+          : `Shown value ${formatCurrency(value, currency)}. Minimum ${formatCurrency(min, currency)}. Queues a write to Amazon Ads. Not confirmed until Amazon accepts.`,
       value,
       min,
       max,
@@ -399,8 +399,8 @@ export function BidBudgetEditor({
             <Text style={[t.typography.headline, { color: t.colors.text_primary }]}>{title}</Text>
             <Text style={[t.typography.footnote, { color: t.colors.text_secondary, marginTop: 4 }]}>
               {kind === "percent"
-                ? `Enter ${min}–${max}%. Queues a write to Amazon Ads — not confirmed until Amazon accepts.`
-                : `Shown ${formatCurrency(value, currency)}. Minimum ${formatCurrency(min, currency)}. Queues a write to Amazon Ads — not confirmed until Amazon accepts.`}
+                ? `Enter ${min}–${max}%. Queues a write to Amazon Ads. Not confirmed until Amazon accepts.`
+                : `Shown ${formatCurrency(value, currency)}. Minimum ${formatCurrency(min, currency)}. Queues a write to Amazon Ads. Not confirmed until Amazon accepts.`}
             </Text>
             <View style={[styles.inputRow, { borderColor: t.colors.border, backgroundColor: t.colors.background_primary }]}>
               <Text style={[t.typography.headline, { color: t.colors.text_secondary }]}>

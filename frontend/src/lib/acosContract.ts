@@ -8,7 +8,7 @@ export const ACOS_DISPLAY_DECIMALS = 1;
 
 /** Web AdsKpiStrip: Number(avgAcos).toFixed(1) */
 export function formatAcosKpi(acos: number | null | undefined): string {
-  if (acos == null || !Number.isFinite(Number(acos))) return "—";
+  if (acos == null || !Number.isFinite(Number(acos))) return "-";
   return `${Number(acos).toFixed(ACOS_DISPLAY_DECIMALS)}%`;
 }
 

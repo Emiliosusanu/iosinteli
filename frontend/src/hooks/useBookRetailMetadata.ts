@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { shouldRetryBooksRead, bookRetailRefetchInterval } from '@/src/lib/booksReadRecovery';
+import { bookRetailRefetchInterval } from '@/src/lib/booksReadRecovery';
+import { shouldRetryRead } from '@/src/lib/readRequest';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useApp } from '@/src/contexts/AppContext';
@@ -45,7 +46,7 @@ export function useBookRetailMetadata(books: readonly RetailBookIdentity[], prof
       );
       return Object.keys(snapshots).length ? { snapshots, failedRequests: 0, pendingRequests: 0 } : undefined;
     },
-    enabled, staleTime: 5 * 60_000, retry: shouldRetryBooksRead,
+    enabled, staleTime: 5 * 60_000, retry: shouldRetryRead,
     retryDelay: attempt => Math.min(5000 * 2 ** attempt, 20_000),
     // These are fast server-cache reads, not Amazon requests from the phone.
     // Pending rows bypass the local observation TTL until the server finishes.
