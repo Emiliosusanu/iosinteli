@@ -55,7 +55,7 @@ test("missing KDP is unavailable, never zero royalties", () => {
   });
   assert.deepEqual(
     kdpMetricFacts({ kdp: missingKdp(), currency: "USD", mixedCurrencies: false }),
-    ["Imported KDP royalties —", "KDP orders —"],
+    ["Imported KDP royalties -", "KDP orders -"],
   );
   assert.match(queries, /royalties: kdp\?\.hasKdpData \? kdp\.totalRoyalties : null/);
   assert.doesNotMatch(screen, /totals\?\.royalties \?\? 0|kdp\.royalties \?\? 0/);
@@ -123,7 +123,7 @@ test("partial source errors remain distinct from missing", () => {
       status: "error",
       scope: "current",
     }),
-    "—",
+    "-",
   );
   assert.match(queries, /Promise\.allSettled/);
   assert.match(screen, /RetryState/);
@@ -187,10 +187,10 @@ test("freshness and KDP collection boundaries stay truthful", () => {
 test("mixed currencies hide combined money and More names the real job", () => {
   assert.equal(hasMixedCurrencies(["USD", "USD"]), false);
   assert.equal(hasMixedCurrencies(["USD", "GBP"]), true);
-  assert.equal(formatCoverageMoney(12, "USD", true), "—");
-  assert.equal(formatCoverageMoney(null, "USD", false), "—");
+  assert.equal(formatCoverageMoney(12, "USD", true), "-");
+  assert.equal(formatCoverageMoney(null, "USD", false), "-");
   assert.equal(formatCoverageMoney(0, "USD", false), "$0.00");
-  assert.equal(formatCoverageCount(null), "—");
+  assert.equal(formatCoverageCount(null), "-");
   assert.match(screen, /This diagnostic does not combine them/);
   assert.match(moreRoot, /label: "Data coverage"/);
   assert.doesNotMatch(moreRoot, /subtitle: "Amazon Ads and KDP availability"/);

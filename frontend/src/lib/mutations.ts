@@ -550,7 +550,7 @@ export async function prefetchCampaignPlacementAdjustments(
       cursor += 1;
       try {
         const api = await fetchCampaignApi(id);
-        // Never invent 0% — missing/null stays omitted so the row keeps "…" / "—".
+        // Never invent 0% — missing/null stays omitted so the row keeps "…" / "-".
         if (api.placementAdjustments) {
           out[id] = api.placementAdjustments;
         }

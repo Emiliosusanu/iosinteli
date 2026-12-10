@@ -1,3 +1,4 @@
+import { shouldRetryRead } from "@/src/lib/readRequest";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -149,7 +150,7 @@ export default function SyncScreen() {
     queryFn: () => fetchIntradayMessages(selectedProfileIds),
     enabled: !!user?.id && hasSelectedProfiles,
     staleTime: 60_000,
-    retry: false,
+    retry: shouldRetryRead,
   });
 
   const kdpHelperQ = useQuery({
@@ -712,7 +713,7 @@ export default function SyncScreen() {
                           {amsEventLabel(row.kind)}
                         </Text>
                         <Text style={[t.typography.caption1, { color: t.colors.text_secondary, marginTop: 2 }]}>
-                          {row.at ? formatSyncWhen(row.at) : "—"}
+                          {row.at ? formatSyncWhen(row.at) : "-"}
                         </Text>
                       </View>
                     </View>

@@ -38,7 +38,7 @@ test('book widget suppresses missing clicks without changing the established met
   const rows = readFileSync(new URL('../src/components/OverviewWidgetRows.tsx', import.meta.url), 'utf8');
   assert.match(rows, /book\.clicks != null/);
   assert.match(rows, /formatInt\(book\.orders\)\} orders/);
-  assert.match(rows, /formatPercent\(book\.acos\) : "—"\} ACoS/);
+  assert.match(rows, /formatPercent\(book\.acos\) : "-"\} ACoS/);
   for (const metric of ['campaign.clicks', 'row.total_clicks']) assert.ok(rows.includes('observedCount(' + metric + ')'));
   const home = readFileSync(new URL('../app/(tabs)/index.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(home, /<OverviewHeaderCompactSticky/);

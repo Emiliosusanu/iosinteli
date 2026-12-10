@@ -54,7 +54,7 @@ export function buildKdpHelperOverview(args: {
   const steadyStale = steadyAge != null && steadyAge >= SYNC_EVERY_MS * 2;
   rows.push({
     id: "steady",
-    title: steadyAt > 0 ? "Recent-days sync" : "Recent-days sync — not run yet",
+    title: steadyAt > 0 ? "Recent-days sync" : "Recent-days sync: not run yet",
     detail:
       steadyAt > 0
         ? `${steadyFresh ? "Completed" : "Last completed"} · ${formatAgo(steadyAt, nowMs)}. Background timing is scheduled by iOS.`

@@ -36,7 +36,7 @@ function render(extra = {}) {
 test('actual budget card and nested gauge do not render invented zero spend/percent before a verified read', () => {
   for (const todayFailed of [false, true]) {
     const result = render({ spent: 40, todaySynced: false, todayFailed });
-    assert.equal(result.value, '—');
+    assert.equal(result.value, '-');
     assert.doesNotMatch(result.text, /0%|\$0\.00|\$40\.00/);
     assert.ok(result.text.includes(todayFailed ? 'Spend unavailable' : 'Checking spend'));
     assert.deepEqual(result.chips, [todayFailed ? 'Update unavailable' : 'Waiting']);
@@ -67,5 +67,5 @@ test('positive fractional usage and over-budget usage are not misrepresented as 
   }
   assert.match(render({ spent: 150, budget: 100, usedPct: 150 }).text, /150%/);
   assert.equal(budgetUsageLabel(0), '0%');
-  for (const value of [NaN, Infinity, -1]) assert.equal(budgetUsageLabel(value), '—');
+  for (const value of [NaN, Infinity, -1]) assert.equal(budgetUsageLabel(value), '-');
 });

@@ -263,7 +263,7 @@ export default function NegativeTargetingScreen() {
                   accessibilityRole="alert"
                   style={[t.typography.footnote, { color: t.colors.tone_danger, marginTop: 4 }]}
                 >
-                  {"Couldn't refresh. Pull to try again."}
+                  {"Showing your last data. Pull down to refresh."}
                 </Text>
               ) : null}
             </View>

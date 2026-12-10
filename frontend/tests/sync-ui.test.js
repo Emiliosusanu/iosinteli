@@ -263,7 +263,7 @@ test("screen keeps Ads-only copy and view-as lock", () => {
   assert.match(screen, /KDP iPhone helper/);
   assert.doesNotMatch(screen, /Keep the app open/);
   assert.match(screen, /VIEWING_CUSTOMER_BANNER/);
-  assert.equal(VIEWING_CUSTOMER_BANNER, "Viewing customer — Sync off");
+  assert.equal(VIEWING_CUSTOMER_BANNER, "Viewing customer: Sync off");
   assert.match(screen, /includeSessions: !viewingCustomer/);
   assert.match(screen, /4000/);
 });

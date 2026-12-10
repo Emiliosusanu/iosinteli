@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import * as metadata from '../src/lib/bookRetailMetadata.ts';
 import * as windowing from '../src/lib/bookRetailWindow.ts';
 import * as recovery from '../src/lib/booksReadRecovery.ts';
+import * as readRequest from '../src/lib/readRequest.ts';
 const require = createRequire(import.meta.url), ts = require('typescript');
 const compiled = ts.transpileModule(readFileSync(new URL('../src/hooks/useBookRetailMetadata.ts', import.meta.url), 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -25,7 +26,7 @@ function harness() {
   const dependencies = { react, '@tanstack/react-query': { useQueryClient: () => ({ getQueriesData: () => cacheEntries }), useQuery: opts => { queryOptions = opts; return query; } },
     '@/src/contexts/AuthContext': { useAuth: () => session }, '@/src/contexts/AppContext': { useApp: () => app },
     '@/src/lib/queries': { fetchBookRetailMetadata: async opts => { fetchOptions = opts; return { snapshots: {}, failedRequests: 0 }; } },
-    '@/src/lib/booksReadRecovery': recovery, '@/src/lib/bookRetailMetadata': metadata, '@/src/lib/bookRetailWindow': windowing };
+    '@/src/lib/booksReadRecovery': recovery, '@/src/lib/readRequest': readRequest, '@/src/lib/bookRetailMetadata': metadata, '@/src/lib/bookRetailWindow': windowing };
   const context = { exports: {}, require: name => { assert.ok(dependencies[name], name); return dependencies[name]; } };
   vm.runInNewContext(compiled, context);
   const render = (books = [{ asin: 'B0ABCDEFGH', book_key: 'B0ABCDEFGH' }], plan = {}) => { cursor = 0; return context.exports.useBookRetailMetadata(books, ['ads-us'], 'retail', [], plan); };

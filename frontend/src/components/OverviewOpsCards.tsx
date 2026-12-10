@@ -168,7 +168,7 @@ export function OverviewBudgetArc({
   const reduceMotion = useReduceMotion();
   const ratioKnown = spent != null && budget != null && budget > 0;
   const pct = ratioKnown ? Math.min(1, Math.max(0, spent / budget)) : 0;
-  const pctDisplay = ratioKnown ? budgetUsageLabel((spent / budget) * 100) : "—";
+  const pctDisplay = ratioKnown ? budgetUsageLabel((spent / budget) * 100) : "-";
   const reveal = useSharedValue(reduceMotion ? 1 : 0);
   const cx = size / 2;
   const cy = size / 2;
@@ -240,7 +240,7 @@ export function OverviewBudgetArc({
       </Svg>
       <View style={styles.arcCenter} pointerEvents="none">
         <VerifiedValue
-          value={spent == null ? "—" : formatCurrency(spent, currency, { compact: true })}
+          value={spent == null ? "-" : formatCurrency(spent, currency, { compact: true })}
           style={[t.typography.title3, { color: t.colors.text_primary, fontWeight: "700", fontVariant: ["tabular-nums"] }]}
         />
         <Text style={{ fontSize: 15, color, fontWeight: "700", marginTop: 2, fontVariant: ["tabular-nums"] }}>
@@ -488,7 +488,7 @@ export function OverviewBidBotCard({
                   <View style={styles.chipRow}>
                     <StatusChip label={autoModeLabel(autoMode)} tone={live ? "good" : "inactive"} t={t} />
                     <StatusChip
-                      label={`Target ${targetAcos != null ? formatPercent(targetAcos, 0) : "—"}`}
+                      label={`Target ${targetAcos != null ? formatPercent(targetAcos, 0) : "-"}`}
                       tone="primary"
                       t={t}
                     />

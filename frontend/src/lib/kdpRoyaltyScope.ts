@@ -9,7 +9,7 @@
  * country) on top of US double-counts. Mixed non-US countries have no honest
  * combined total and must not invent a US number.
  *
- * Missing royalties stay unavailable (null / "—"). This helper never fabricates zeros.
+ * Missing royalties stay unavailable (null / "-"). This helper never fabricates zeros.
  *
  * True KDP-only sessions (zero Ads profile rows) use `user_accounts` so Gross
  * can load from owned KDP shelves. While any Ads rows exist — even all disabled —

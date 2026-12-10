@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { createReadQueue, shouldRetryRead } = require('../src/lib/readRequest.ts');
+const { createReadQueue, shouldRetryRead, readRetryDelay, retryRead } = require('../src/lib/readRequest.ts');
 
 test('bounds parallel reads and does not start a cancelled queued request', async () => {
   const run = createReadQueue(2);
@@ -33,20 +33,37 @@ test('aborts active network work at the deadline and frees a slot', async () => 
   assert.equal(await run(async () => 'next'), 'next');
 });
 
-test('a statement timeout is terminal and is not scheduled again', () => {
+test('timeouts retry silently with a bounded number of attempts', () => {
   const timeout = Object.assign(new Error('canceling statement due to statement timeout'), { code: '57014' });
-  assert.equal(shouldRetryRead(0, timeout), false);
-  assert.equal(shouldRetryRead(0, { status: 408, message: 'The read timed out' }), false);
-  assert.equal(shouldRetryRead(0, new Error('canceling statement due to statement timeout')), false);
-  assert.equal(shouldRetryRead(0, new Error('HOME_QUERY_TIMEOUT')), false);
+  for (const error of [timeout, { status: 408, message: 'The read timed out' }, new Error('HOME_QUERY_TIMEOUT'), Object.assign(new Error('x'), { name: 'AbortError', code: 'READ_TIMEOUT' })]) {
+    assert.equal(shouldRetryRead(0, error), true);
+    assert.equal(shouldRetryRead(2, error), true);
+    assert.equal(shouldRetryRead(3, error), false);
+  }
 });
 
-test('does not retry auth, schema or database timeout failures', () => {
-  for (const code of ['57014', '42501', '42703', 'SESSION_UNAVAILABLE']) assert.equal(shouldRetryRead(0, { code }), false);
+test('does not retry auth, schema, other 4xx or cancellation', () => {
+  for (const code of ['42501', '42703', 'SESSION_UNAVAILABLE']) assert.equal(shouldRetryRead(0, { code }), false);
   for (const status of [400, 401, 403, 404]) assert.equal(shouldRetryRead(0, { status }), false);
-  assert.equal(shouldRetryRead(0, { status: 503 }), true);
-  assert.equal(shouldRetryRead(1, { status: 503 }), false);
-  assert.equal(shouldRetryRead(0, new Error('HOME_QUERY_TIMEOUT')), false);
+  assert.equal(shouldRetryRead(0, { name: 'AbortError' }), false);
+  for (const status of [429, 500, 503]) assert.equal(shouldRetryRead(0, { status }), true);
+  assert.equal(shouldRetryRead(0, new TypeError('Network request failed')), true);
+});
+
+test('retry delay backs off exponentially and is capped', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(readRetryDelay), [1000, 2000, 4000, 8000, 8000, 8000]);
+});
+
+test('retryRead recovers from transient failures and gives up on terminal ones', async () => {
+  let n = 0;
+  assert.equal(await retryRead(async () => { if (++n < 3) throw { status: 503 }; return 'ok'; }, async () => {}), 'ok');
+  assert.equal(n, 3);
+  n = 0;
+  await assert.rejects(retryRead(async () => { n++; throw { status: 401 }; }, async () => {}));
+  assert.equal(n, 1);
+  n = 0;
+  await assert.rejects(retryRead(async () => { n++; throw { status: 503 }; }, async () => {}));
+  assert.equal(n, 4);
 });
 
 test('a transport ignoring abort cannot hang the caller or exceed the concurrency limit', async () => {

@@ -1,3 +1,4 @@
+import { shouldRetryRead } from "@/src/lib/readRequest";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
@@ -139,7 +140,7 @@ export default function AdGroupsScreen() {
     },
     enabled: !!user?.id && readyContext === contextKey && scopeProfiles.length > 0,
     ...LIST_PERIOD_QUERY_CACHE,
-    retry: false,
+    retry: shouldRetryRead,
   });
   const listTruncated = !isError && data.length >= AD_GROUPS_LIST_LIMIT;
 
@@ -376,7 +377,7 @@ export default function AdGroupsScreen() {
                         items={[
                           {
                             label: "ACoS",
-                            value: item.total_sales > 0 ? formatPercent(Number(item.total_acos)) : "—",
+                            value: item.total_sales > 0 ? formatPercent(Number(item.total_acos)) : "-",
                             color: toneColor(acosTone(Number(item.total_acos)), t.colors),
                           },
                           { label: "Spend", value: formatCurrency(item.total_spend, primaryCurrency, { compact: true }) },

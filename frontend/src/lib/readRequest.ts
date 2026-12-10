@@ -1,24 +1,43 @@
-function isTerminalReadTimeout(error: unknown): boolean {
-  if (!error || typeof error !== "object") return false;
-  const row = error as { code?: unknown; status?: unknown; statusCode?: unknown; message?: unknown };
-  if (row.code === "57014") return true;
-  const status = row.status ?? row.statusCode;
-  if (status === 408) return true;
-  if (typeof row.message !== "string") return false;
-  return row.message === "HOME_QUERY_TIMEOUT" || /statement timeout|read timed out/i.test(row.message);
+/** Silent retries for reads: first call plus three more, with exponential backoff. */
+export const READ_RETRY_LIMIT = 3;
+
+/** 1s, 2s, 4s, capped at 8s. */
+export function readRetryDelay(attempt: number): number {
+  return Math.min(8_000, 1_000 * 2 ** Math.max(0, attempt));
 }
 
+/**
+ * Reads (GET or otherwise idempotent) retry quietly. Timeouts, 5xx, 408, 429 and
+ * network failures are transient and retry; other 4xx, auth/schema errors and
+ * user cancellation do not. Never use this for a non-idempotent write.
+ */
 export function shouldRetryRead(failureCount: number, error: unknown): boolean {
-  const e = error as { code?: string; status?: number; name?: string; message?: string } | null;
-  if (e?.name === 'AbortError' || e?.code === 'SESSION_UNAVAILABLE') return false;
-  if (isTerminalReadTimeout(error)) return false;
-  if (['57014', '42501', '42703', 'PGRST301', 'PGRST302'].includes(e?.code ?? '')) return false;
-  if (e?.status && e.status >= 400 && e.status < 500) return false;
-  if (/session is unavailable|read timed out|HOME_QUERY_TIMEOUT/i.test(e?.message ?? '')) return false;
-  return failureCount < 1;
+  if (failureCount >= READ_RETRY_LIMIT) return false;
+  const e = error as { code?: string; status?: number; statusCode?: number; name?: string; message?: string } | null;
+  if (e?.code === 'SESSION_UNAVAILABLE') return false;
+  // A deadline abort from the read queue is a timeout and retries. A caller abort does not.
+  if (e?.name === 'AbortError' && e?.code !== 'READ_TIMEOUT') return false;
+  if (['42501', '42703', 'PGRST301', 'PGRST302'].includes(e?.code ?? '')) return false;
+  const status = Number(e?.status ?? e?.statusCode ?? 0);
+  if (status >= 400 && status < 500) return status === 408 || status === 429;
+  if (/session is unavailable/i.test(e?.message ?? '')) return false;
+  return true;
 }
 
-function abortError() { const e = new Error('Read timed out or was cancelled'); e.name = 'AbortError'; return e; }
+/** Imperative form of the same policy for reads that are not React Query hooks. */
+export async function retryRead<T>(
+  task: () => Promise<T>,
+  delay: (attempt: number) => Promise<void> = (attempt) => new Promise(r => setTimeout(r, readRetryDelay(attempt))),
+): Promise<T> {
+  for (let failures = 0; ; failures++) {
+    try { return await task(); } catch (error) {
+      if (!shouldRetryRead(failures, error)) throw error;
+      await delay(failures);
+    }
+  }
+}
+
+function abortError(code?: string) { const e = new Error('Read timed out or was cancelled') as Error & { code?: string }; e.name = 'AbortError'; if (code) e.code = code; return e; }
 
 /** Bound concurrent reads, including time spent waiting. Cancelled queued work
  * never starts a database request when a screen has already moved on.
@@ -33,18 +52,19 @@ export function createReadQueue(maxConcurrent = 4) {
       let started = false;
       let settled = false;
       let timer: ReturnType<typeof setTimeout>;
-      const cleanup = () => { clearTimeout(timer); upstream?.removeEventListener('abort', abort); };
-      const abort = () => {
+      const cleanup = () => { clearTimeout(timer); upstream?.removeEventListener('abort', onUpstream); };
+      const abort = (code?: string) => {
         if (!settled) {
           settled = true;
           const index = waiting.indexOf(start);
           if (index >= 0) waiting.splice(index, 1);
-          cleanup(); reject(abortError());
+          cleanup(); reject(abortError(code));
           // A transport may ignore cancellation. Settle the caller now, but keep
           // its slot until the transport ends so actual concurrency stays bounded.
           controller.abort();
         }
       };
+      const onUpstream = () => abort();
       const start = () => {
         if (settled) return;
         started = true; active++;
@@ -59,8 +79,8 @@ export function createReadQueue(maxConcurrent = 4) {
           settled = true; cleanup(); active--; drain();
         });
       };
-      timer = setTimeout(abort, timeoutMs);
-      upstream?.addEventListener('abort', abort, { once: true });
+      timer = setTimeout(() => abort('READ_TIMEOUT'), timeoutMs);
+      upstream?.addEventListener('abort', onUpstream, { once: true });
       if (upstream?.aborted) { abort(); return; }
       waiting.push(start); drain();
     });

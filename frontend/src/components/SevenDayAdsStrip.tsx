@@ -123,9 +123,9 @@ export function SevenDayAdsStrip({
             activeSpend == null ? "unavailable" : formatCurrency(activeSpend, currency)
           }. Net Royalties, ${activeNet == null ? "unavailable" : formatCurrency(activeNet, currency)}`}
         >
-          {active.date} · KDP {activeRoyalties == null ? "—" : formatCurrency(activeRoyalties, currency, { compact: true })} · Spend{" "}
-          {activeSpend == null ? "—" : formatCurrency(activeSpend, currency, { compact: true })} · Net{" "}
-          {activeNet == null ? "—" : formatCurrency(activeNet, currency, { compact: true })}
+          {active.date} · KDP {activeRoyalties == null ? "-" : formatCurrency(activeRoyalties, currency, { compact: true })} · Spend{" "}
+          {activeSpend == null ? "-" : formatCurrency(activeSpend, currency, { compact: true })} · Net{" "}
+          {activeNet == null ? "-" : formatCurrency(activeNet, currency, { compact: true })}
         </Text>
       ) : null}
     </View>

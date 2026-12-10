@@ -2,7 +2,7 @@
  * Overview Net chart scrub finance — date-aligned, never invent $0 / period totals.
  *
  * Index-aligned royalties/spend series can diverge (royalty-only days vs Ads days).
- * Missing day values stay null so hero paints "—", not a fake zero or period latch.
+ * Missing day values stay null so hero paints "-", not a fake zero or period latch.
  */
 
 import { netRoyalties, type MoneyLike } from "./netRoyalties.ts";

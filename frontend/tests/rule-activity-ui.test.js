@@ -95,7 +95,7 @@ test("a skipped-only run with 37 matches is never presented as 37 changes", () =
   assert.match(detail, /const reportedMatched =/);
   assert.match(detail, /const changed = hasEntityDetail \? changedFromRows : null/);
   assert.match(detail, /label="Matched" value=\{formatInt\(reportedMatched\)\}/);
-  assert.match(detail, /label="Recorded changes" value=\{changed == null \? "—"/);
+  assert.match(detail, /label="Recorded changes" value=\{changed == null \? "-"/);
   assert.match(detail, /disabled=\{!id \|\| busy != null \|\| !canRevert\}/);
   assert.match(detail, /disabled=\{!id \|\| busy != null \|\| !canReapply\}/);
   assert.doesNotMatch(detail, /reportedChanged|changedFromRows : reportedMatched/);
@@ -146,7 +146,7 @@ test("query error is not an empty history state", () => {
   assert.match(screen, /Couldn't load rule activity/);
   assert.match(screen, /No rule activity yet/);
   assert.match(screen, /execsQ\.isError && !execsQ\.data/);
-  assert.match(screen, /Couldn't refresh\. Pull to try again/);
+  assert.match(screen, /Showing your last data\. Pull down to refresh/);
   assert.match(screen, /Sign in to view rule activity/);
   assert.match(screen, /No profiles in the current view/);
 });

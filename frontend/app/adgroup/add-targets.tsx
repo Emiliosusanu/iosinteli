@@ -840,7 +840,7 @@ export default function AddAdGroupTargetsScreen() {
             />
           ) : showNoAdvertised ? (
             <Text style={[t.typography.footnote, { color: t.colors.tone_warning }]}>
-              No advertised product on this campaign — paste ASINs below.
+              No advertised product on this campaign. Paste ASINs below.
             </Text>
           ) : (
             <>
@@ -1030,7 +1030,7 @@ export default function AddAdGroupTargetsScreen() {
                     { color: t.colors.text_secondary, marginBottom: spacing.sm },
                   ]}
                 >
-                  No Amazon suggestions right now — paste below.
+                  No Amazon suggestions right now. Paste below.
                 </Text>
               ) : null}
               {/* Suggestions filtered by Grok (title/subtitle/author/topic) in mutations; heuristic fallback. */}

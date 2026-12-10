@@ -1,3 +1,4 @@
+import { shouldRetryRead } from "@/src/lib/readRequest";
 import React, { useMemo, useState } from "react";
 import {
   View,
@@ -198,7 +199,7 @@ export default function CampaignDetail() {
       filterUserId: adminFilterUserId,
     }),
     enabled: Boolean(campaignBookAsin && selectedProfileIds.length),
-    retry: false,
+    retry: shouldRetryRead,
   });
 
   const c = campaignQ.data;
@@ -635,8 +636,8 @@ export default function CampaignDetail() {
   const budgetLabel =
     displayBudget != null
       ? `${formatCurrency(Number(displayBudget), campaignCurrency)}/${budgetPeriod}`
-      : "—";
-  const dash = (value: string) => (heroLoading || heroFailed ? "—" : value);
+      : "-";
+  const dash = (value: string) => (heroLoading || heroFailed ? "-" : value);
   const extraPlacements = placementRows.filter((row) => !placementEditorFor(row.placement));
   const targetingPending =
     !isAuto &&
@@ -797,7 +798,7 @@ export default function CampaignDetail() {
                 items={[
                   {
                     label: "ACoS",
-                    value: dash(heroSales > 0 ? formatPercent(heroAcos) : "—"),
+                    value: dash(heroSales > 0 ? formatPercent(heroAcos) : "-"),
                     color: toneColor(acosTone(heroAcos), t.colors),
                   },
                   { label: "Spend", value: dash(formatCurrency(heroSpend, campaignCurrency)) },
@@ -815,8 +816,8 @@ export default function CampaignDetail() {
                 items={[
                   { label: "Clicks", value: dash(formatInt(dailyAgg.clicks)) },
                   { label: "Impr.", value: dash(formatInt(dailyAgg.impressions)) },
-                  { label: "CTR", value: dash(dailyAgg.impressions > 0 ? formatPercent(heroCtr, 2) : "—") },
-                  { label: "CVR", value: dash(dailyAgg.clicks > 0 ? formatPercent(heroCvr, 1) : "—") },
+                  { label: "CTR", value: dash(dailyAgg.impressions > 0 ? formatPercent(heroCtr, 2) : "-") },
+                  { label: "CVR", value: dash(dailyAgg.clicks > 0 ? formatPercent(heroCvr, 1) : "-") },
                 ]}
               />
               <View style={[styles.metricsSplit, { backgroundColor: t.colors.separator }]} />
@@ -828,11 +829,11 @@ export default function CampaignDetail() {
               </Text>
               <MetricStrip
                 items={[
-                  { label: "ROAS", value: dash(heroSpend > 0 ? `${heroRoas.toFixed(2)}x` : "—") },
-                  { label: "CPC", value: dash(dailyAgg.clicks > 0 ? formatCurrency(heroCpc, campaignCurrency) : "—") },
+                  { label: "ROAS", value: dash(heroSpend > 0 ? `${heroRoas.toFixed(2)}x` : "-") },
+                  { label: "CPC", value: dash(dailyAgg.clicks > 0 ? formatCurrency(heroCpc, campaignCurrency) : "-") },
                   {
                     label: "BE ACoS",
-                    value: breakEvenAcos != null ? formatPercent(breakEvenAcos, 1) : "—",
+                    value: breakEvenAcos != null ? formatPercent(breakEvenAcos, 1) : "-",
                     color: breakEvenAcos != null ? t.colors.text_primary : t.colors.text_tertiary,
                   },
                 ]}
@@ -1101,7 +1102,7 @@ export default function CampaignDetail() {
                     <View style={{ alignItems: "flex-end", marginLeft: spacing.sm }}>
                       <Text style={[t.typography.caption2, { color: t.colors.text_tertiary }]}>ACoS</Text>
                       <Text style={[t.typography.callout, { color: toneColor(acosTone(agAcos), t.colors), fontVariant: ["tabular-nums"] }]}>
-                        {agSales > 0 ? formatPercent(agAcos) : "—"}
+                        {agSales > 0 ? formatPercent(agAcos) : "-"}
                       </Text>
                     </View>
                     <SFSymbol name="chevron.right" size={15} color={t.colors.text_tertiary} />
@@ -1600,7 +1601,7 @@ function PlacementBlock({
           <View style={styles.placementFact}>
             <Text style={[t.typography.caption1, { color: t.colors.text_tertiary }]}>ACoS</Text>
             <Text style={[t.typography.callout, { color: toneColor(acosTone(row.acos), t.colors), fontVariant: ["tabular-nums"] }]}>
-              {row.sales > 0 ? formatPercent(row.acos) : "—"}
+              {row.sales > 0 ? formatPercent(row.acos) : "-"}
             </Text>
           </View>
           <View style={styles.placementFact}>
@@ -1651,7 +1652,7 @@ function campaignTargetMetricItems(item: any, currency: string, t: any) {
     { label: "Orders", value: formatInt(Number(item.total_orders) || 0) },
     {
       label: "ACoS",
-      value: sales > 0 ? formatPercent(acos) : "—",
+      value: sales > 0 ? formatPercent(acos) : "-",
       color: sales > 0 ? toneColor(acosTone(acos), t.colors) : t.colors.text_secondary,
     },
   ];

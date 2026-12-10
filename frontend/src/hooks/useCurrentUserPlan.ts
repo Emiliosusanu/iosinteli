@@ -1,3 +1,4 @@
+import { shouldRetryRead } from "@/src/lib/readRequest";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { fetchCurrentUserPlan } from "@/src/lib/mutations";
@@ -18,7 +19,7 @@ export function useCurrentUserPlan() {
     queryFn: fetchCurrentUserPlan,
     enabled,
     staleTime: 60_000,
-    retry: 1,
+    retry: shouldRetryRead,
   });
 
   // Keep last Nest payload across refetch/transient errors; only error when we

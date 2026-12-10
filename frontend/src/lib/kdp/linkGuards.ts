@@ -103,7 +103,7 @@ export function describeLinkRejects(
   const noCatalog = byReason.get("no_kdp_catalog");
   if (noCatalog?.length) {
     parts.push(
-      "This KDP account has no book ASINs yet — import titles before linking Ads profiles.",
+      "This KDP account has no book ASINs yet. Import titles before linking Ads profiles.",
     );
   }
   const noOverlap = byReason.get("no_sponsored_asin_overlap");

@@ -242,7 +242,7 @@ test("Italy and Alaska stay isolated with calculator BE and no invented royaltie
   assert.equal(bookRowMatchesOpenedAsin(alaskaRow, ITALY), false);
 
   assert.equal(novaRow?.breakeven_acos, 0);
-  assert.equal(formatBreakEvenAcos(novaRow?.breakeven_acos), "—");
+  assert.equal(formatBreakEvenAcos(novaRow?.breakeven_acos), "-");
   assert.equal(isOverBreakEven(novaRow?.acos ?? 0, novaRow?.breakeven_acos), false);
 
   assert.equal(sashRow?.title, null);

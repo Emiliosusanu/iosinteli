@@ -55,7 +55,7 @@ test("enable switch is Enabled/Disabled, not Connected, and is not view selectio
   assert.equal(enabledStatusLabel(true), "Enabled");
   assert.equal(enabledStatusLabel(false), "Disabled");
   assert.equal(viewStatusLabel(true), "In view");
-  assert.equal(viewStatusLabel(false), "—");
+  assert.equal(viewStatusLabel(false), "-");
   assert.equal(profileEnabled({ is_enabled: true }), true);
   assert.equal(profileEnabled({ is_enabled: undefined }), false);
   assert.equal(profileEnabled({ is_enabled: null }), false);
@@ -431,7 +431,7 @@ test("row speech includes name, enabled, and view without raw ids", () => {
       enabled: true,
       inView: false,
     }),
-    "UK Ads. United Kingdom. British Pounds. Enabled. —",
+    "UK Ads. United Kingdom. British Pounds. Enabled. -",
   );
   assert.equal(profileSwitchAccessibilityLabel("UK Ads", false), "UK Ads. Disabled");
   assert.equal(KDP_SECTION_FOOTER, "");

@@ -1,3 +1,4 @@
+import { shouldRetryRead } from "@/src/lib/readRequest";
 import { useBookRetailMetadata } from '@/src/hooks/useBookRetailMetadata';
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -230,8 +231,8 @@ export default function ProductCampaignsScreen() {
         signal,
       ),
     enabled: moneyProfileIds.length > 0 && asin.length > 0,
-    // Timeout / currency errors must surface RetryState — not 3× silent re-spins.
-    retry: false,
+    // Transient failures retry silently; RetryState shows only once retries are exhausted.
+    retry: shouldRetryRead,
   });
 
   const identityQ = useQuery({
@@ -352,7 +353,7 @@ export default function ProductCampaignsScreen() {
   const campaignsLoading = campaignsQ.isPending && campaigns.length === 0 && !campaignsQ.isError;
   const campaignsFailed = campaignsQ.isError && campaigns.length === 0;
   const campaignsFailedSubtitle = isHomeQueryTimeout(campaignsQ.error)
-    ? "Timed out loading linked campaigns. Retry — long date ranges can take a moment."
+    ? "Timed out loading linked campaigns. Retry. Long date ranges can take a moment."
     : "Book identity is still available. Retry to load linked campaigns.";
 
   return (
@@ -515,22 +516,22 @@ function BookHeader({
 
   const economicsItems = displayBook
     ? [
-        { label: "Royalties", value: kdpAvailable ? formatCurrency(displayBook.royalties!, currency, { compact: true }) : "—", color: kdpAvailable ? t.colors.tone_good : t.colors.text_tertiary },
-        { label: "Ads spend", value: adsReady ? formatCurrency(adsTotals.spend, currency, { compact: true }) : "—" },
+        { label: "Royalties", value: kdpAvailable ? formatCurrency(displayBook.royalties!, currency, { compact: true }) : "-", color: kdpAvailable ? t.colors.tone_good : t.colors.text_tertiary },
+        { label: "Ads spend", value: adsReady ? formatCurrency(adsTotals.spend, currency, { compact: true }) : "-" },
         {
           label: "Ads ACoS",
-          value: adsReady && adsTotals.sales > 0 ? formatPercent(adsAcos) : "—",
+          value: adsReady && adsTotals.sales > 0 ? formatPercent(adsAcos) : "-",
           color: toneColor(bookTone, t.colors),
         },
       ]
     : [
-        { label: ADS_SPEND_LABEL, value: adsReady ? formatCurrency(adsTotals.spend, currency, { compact: true }) : "—" },
-        { label: "Impr", value: adsReady ? formatInt(adsTotals.impressions) : "—" },
-        { label: "Clicks", value: adsReady ? formatInt(adsTotals.clicks) : "—" },
-        { label: "Ads orders", value: adsReady ? formatInt(adsTotals.orders) : "—" },
+        { label: ADS_SPEND_LABEL, value: adsReady ? formatCurrency(adsTotals.spend, currency, { compact: true }) : "-" },
+        { label: "Impr", value: adsReady ? formatInt(adsTotals.impressions) : "-" },
+        { label: "Clicks", value: adsReady ? formatInt(adsTotals.clicks) : "-" },
+        { label: "Ads orders", value: adsReady ? formatInt(adsTotals.orders) : "-" },
         {
           label: "ACoS",
-          value: adsTotals.sales > 0 ? formatPercent(adsAcos) : "—",
+          value: adsTotals.sales > 0 ? formatPercent(adsAcos) : "-",
           color: toneColor(acosTone(adsAcos), t.colors),
         },
       ];
@@ -629,7 +630,7 @@ function BookHeader({
                   adjustsFontSizeToFit
                   minimumFontScale={0.78}
                 >
-                  {netReady && resolvedNet != null ? `${netPos ? "+" : ""}${formatCurrency(resolvedNet, currency, { compact: true })}` : "—"}
+                  {netReady && resolvedNet != null ? `${netPos ? "+" : ""}${formatCurrency(resolvedNet, currency, { compact: true })}` : "-"}
                 </Text>
                 <Text
                   style={[
@@ -686,7 +687,7 @@ function BookHeader({
               style={[t.typography.caption1, { color: t.colors.text_secondary, flex: 1 }]}
               accessibilityLabel={`ACoS ${adsTotals.sales > 0 ? formatPercent(adsAcos, 0) : "not available"} versus break-even ${formatBreakEvenAcos(displayBook.breakeven_acos)}. ${hasBreakEven ? (acosOver ? "Over break-even" : "Safe") : "Break-even unavailable"}`}
             >
-              ACoS {adsTotals.sales > 0 ? formatPercent(adsAcos, 0) : "—"}
+              ACoS {adsTotals.sales > 0 ? formatPercent(adsAcos, 0) : "-"}
               <Text style={{ color: t.colors.text_tertiary }}> · BE {formatBreakEvenAcos(displayBook.breakeven_acos)}</Text>
             </Text>
             {hasBreakEven ? (
@@ -853,13 +854,13 @@ function CampaignRow({
             items={[
               {
                 label: "ACoS",
-                value: item.metrics_state === "unavailable" ? "—" : item.sales > 0 ? formatPercent(item.acos ?? 0) : "—",
+                value: item.metrics_state === "unavailable" ? "-" : item.sales > 0 ? formatPercent(item.acos ?? 0) : "-",
                 color: toneColor(acosTone(item.acos ?? 0), t.colors),
               },
-              { label: "Spend", value: item.metrics_state === "unavailable" ? "—" : formatCurrency(item.spend, currency, { compact: true }) },
-              { label: "Impr", value: item.metrics_state === "unavailable" ? "—" : formatInt(item.impressions) },
-              { label: "Clicks", value: item.metrics_state === "unavailable" ? "—" : formatInt(item.clicks) },
-              { label: "Orders", value: item.metrics_state === "unavailable" ? "—" : formatInt(item.orders) },
+              { label: "Spend", value: item.metrics_state === "unavailable" ? "-" : formatCurrency(item.spend, currency, { compact: true }) },
+              { label: "Impr", value: item.metrics_state === "unavailable" ? "-" : formatInt(item.impressions) },
+              { label: "Clicks", value: item.metrics_state === "unavailable" ? "-" : formatInt(item.clicks) },
+              { label: "Orders", value: item.metrics_state === "unavailable" ? "-" : formatInt(item.orders) },
             ]}
           />
         </View>

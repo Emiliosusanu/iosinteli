@@ -380,7 +380,7 @@ export default function SearchTermsScreen() {
           testID="search-terms-viewing-customer"
           style={[t.typography.caption2, { color: t.colors.tone_warning, marginHorizontal: layout.pagePad, marginTop: spacing.sm }]}
         >
-          Viewing as customer — Amazon writes are blocked.
+          Viewing as customer. Amazon writes are blocked.
         </Text>
       ) : null}
       <FilterChrome>

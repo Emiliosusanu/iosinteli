@@ -82,7 +82,7 @@ test("Aggressive and Run-while-auto warn without calling the other mode safe", (
 test("view-as lock and account-wide scope stay explicit", () => {
   assert.equal(
     VIEWING_CUSTOMER_BANNER,
-    "Viewing a customer — Apply, Run, Revert, and auto mode stay off.",
+    "Viewing a customer. Apply, Run, Revert, and auto mode stay off.",
   );
   assert.match(BIDBOT_SCOPE_HELPER, /Header profile filter does not limit/);
   assert.match(screen, /VIEWING_CUSTOMER_BANNER/);

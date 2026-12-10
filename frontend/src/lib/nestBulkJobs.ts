@@ -171,7 +171,7 @@ export async function submitNestBulkManual(opts: {
 }): Promise<{ jobId: string; total: number; syncResult?: NestBulkManualResult }> {
   if (opts.entityKind !== "keyword") {
     throw new NestApiError(
-      "Product-target bulk uses the iPhone outbox — Nest has no ID-list bulk route.",
+      "Product-target bulk uses the iPhone outbox. Nest has no ID-list bulk route.",
       404,
     );
   }
@@ -469,7 +469,7 @@ async function settleOrphanProductTargetJob(
     const record: NestBulkJobRecord = {
       ...job,
       status: "failed",
-      lastError: "Product-target bulk uses the iPhone outbox — Nest has no ID-list bulk route.",
+      lastError: "Product-target bulk uses the iPhone outbox. Nest has no ID-list bulk route.",
       updatedAt: nowIso(),
     };
     return { record, notifyCompleted: true };

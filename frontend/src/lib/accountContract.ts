@@ -8,7 +8,7 @@ export const ACCOUNT_STATUS_NONE = "No plan";
 export const ACCOUNT_STATUS_CHECKING = "Checking…";
 
 export const ACCOUNT_VIEW_AS_NOTE =
-  "Viewing a customer — still your InteliAds account.";
+  "Viewing a customer, still your InteliAds account.";
 
 /** Account screens route subscription actions through the native billing screen. */
 export const ACCOUNT_BILLING_FOOTER = "Manage your subscription in Plans & billing.";
@@ -22,7 +22,7 @@ export const ACCOUNT_METADATA_PLAN_FOOTER = "From account metadata. Manage it in
 
 export const ACCOUNT_SUBSCRIPTION_LOAD_FAILED_FOOTER = "Couldn't load plan. Try again in Plans & billing.";
 
-export const ACCOUNT_GUEST_NOTE = "Preview — not signed in.";
+export const ACCOUNT_GUEST_NOTE = "Preview. Not signed in.";
 
 export const BILLING_SCREEN_TITLE = "Plans & billing";
 export const BILLING_SCREEN_FOOTER =
@@ -127,7 +127,7 @@ export function formatNestPricingPlanPrice(
   cycle: BillingCyclePreference,
 ): string {
   const amount = cycle === "year" ? plan.priceYearly : plan.priceMonthly;
-  if (!Number.isFinite(amount) || amount < 0) return "—";
+  if (!Number.isFinite(amount) || amount < 0) return "-";
   // Nest catalog stores dollar amounts (same as web Pricing), not Stripe cents.
   const formatted = new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -329,10 +329,9 @@ function nestPaymentFailed(plan: NestUserPlan): boolean {
 export function nestSubscriptionStatusLabel(plan: NestUserPlan): string {
   if (nestPaymentFailed(plan)) return "Payment failed";
   if (plan.canceledAt || plan.cancelAt) {
-    return plan.isTrial ? "Trial canceled" : "Canceled";
+    return "Canceled";
   }
-  if (plan.isTrial) return "Trial";
-  if (plan.isActive) return "Active";
+  if (plan.isActive || plan.isTrial) return "Active";
   return ACCOUNT_STATUS_UNAVAILABLE;
 }
 

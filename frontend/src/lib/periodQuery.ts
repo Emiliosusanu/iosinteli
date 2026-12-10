@@ -1,3 +1,4 @@
+import { shouldRetryRead } from "./readRequest.ts";
 /**
  * Period / profile scoped React Query options.
  *
@@ -73,7 +74,7 @@ export const LIST_PERIOD_QUERY_CACHE = {
   gcTime: 12 * 60 * 60_000,
   placeholderData: noPeriodPlaceholder,
   refetchOnMount: true as const,
-  retry: 1 as const,
+  retry: shouldRetryRead,
 };
 
 /**
@@ -85,7 +86,7 @@ export const STABLE_SCOPED_CACHE = {
   gcTime: 24 * 60 * 60_000,
   placeholderData: noPeriodPlaceholder,
   refetchOnMount: true as const,
-  retry: 1 as const,
+  retry: shouldRetryRead,
 };
 
 export function periodQueryPending(query: {

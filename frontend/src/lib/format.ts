@@ -29,7 +29,7 @@ const MONEY_LOCALE = "en-US";
 
 export function formatCurrency(value: number, currency?: string | null, opts?: { compact?: boolean }) {
   const symbol = getCurrencySymbol(currency);
-  if (value == null || isNaN(value)) return `${symbol}—`;
+  if (value == null || isNaN(value)) return `${symbol}-`;
   if (opts?.compact) {
     return `${symbol}${formatCompact(value)}`;
   }
@@ -40,7 +40,7 @@ export function formatCurrency(value: number, currency?: string | null, opts?: {
 }
 
 export function formatCompact(value: number) {
-  if (value == null || isNaN(value)) return "—";
+  if (value == null || isNaN(value)) return "-";
   const abs = Math.abs(value);
   if (abs >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (abs >= 10_000) return `${(value / 1000).toFixed(0)}K`;
@@ -49,20 +49,20 @@ export function formatCompact(value: number) {
 }
 
 export function formatInt(value: number) {
-  if (value == null || isNaN(value)) return "—";
+  if (value == null || isNaN(value)) return "-";
   return Math.round(value).toLocaleString(MONEY_LOCALE);
 }
 
 export function formatPercent(value: number, decimals = 1) {
-  if (value == null || isNaN(value)) return "—";
+  if (value == null || isNaN(value)) return "-";
   return `${value.toFixed(decimals)}%`;
 }
 
 /** Percent from Amazon/Nest only — never coerce null/missing to 0%. */
 export function formatOptionalPercent(value: unknown, decimals = 1) {
-  if (value == null || value === "") return "—";
+  if (value == null || value === "") return "-";
   const n = Number(value);
-  if (!Number.isFinite(n)) return "—";
+  if (!Number.isFinite(n)) return "-";
   return formatPercent(n, decimals);
 }
 

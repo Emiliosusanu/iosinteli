@@ -1291,7 +1291,7 @@ export default function OverviewScreen() {
   const [chartDay, setChartDay] = useState<ChartDayFinance | null>(null);
   const [chartIndex, setChartIndex] = useState<number | null>(null);
   // Keep last paintable period totals so a metrics/royalties pending flash cannot
-  // gray the hero into "—" / tertiary while scrubbing or mid-refetch.
+  // gray the hero into "-" / tertiary while scrubbing or mid-refetch.
   const paintedFinanceRef = useRef<{
     periodKey: string;
     royalties: number | null;
@@ -1917,17 +1917,17 @@ export default function OverviewScreen() {
   const marginDisplayAmount =
     netKnown && heroRoyalties && profitMargin != null ? profitMargin : null;
   const netDisplay = !netKnown
-    ? "—"
+    ? "-"
     : formatCurrency(heroNet!, primaryCurrency);
   const royaltiesDisplay = !royaltiesKnown
-    ? "—"
+    ? "-"
     : formatCurrency(heroRoyalties!, primaryCurrency, { compact: true });
   const spendDisplay = !spendKnown
-    ? "—"
+    ? "-"
     : formatCurrency(heroSpend!, primaryCurrency, { compact: true });
-  const acosDisplay = acosDisplayAmount == null ? "—" : formatPercent(acosDisplayAmount);
+  const acosDisplay = acosDisplayAmount == null ? "-" : formatPercent(acosDisplayAmount);
   const marginDisplay = marginDisplayAmount == null
-    ? "—"
+    ? "-"
     : formatPercent(marginDisplayAmount, 0);
   const financeRead = {
     fetching: viewingAsAdmin ? bootstrapQ.isFetching : metricsQ.isFetching || (kdpQueryReady && royaltiesQ.isFetching),
@@ -2098,7 +2098,7 @@ export default function OverviewScreen() {
         <View style={{ flex: 1, justifyContent: "center" }}>
           <RetryState
             title="Couldn't load dashboard"
-            subtitle="Try again in a moment."
+            subtitle="This is taking longer than usual. Try again in a moment."
             onRetry={() => void bootstrapQ.refetch()}
           />
         </View>
@@ -2536,7 +2536,7 @@ export default function OverviewScreen() {
                 content:
                   adGroupsQ.isError && groupsHighAcos.length === 0 ? (
                     <TouchableOpacity onPress={() => void adGroupsQ.refetch()} accessibilityRole="button" accessibilityLabel="Retry ad groups">
-                      <SwipeEmpty kind="error" message={isHomeQueryTimeout(adGroupsQ.error) ? "Couldn't load ad groups. This read timed out and was not sent again. Retry" : "Couldn't load ad groups. Retry"} t={t} />
+                      <SwipeEmpty kind="error" message={"Couldn't load ad groups. Tap to retry"} t={t} />
                     </TouchableOpacity>
                   ) : groupsHighAcos.length === 0 ? (
                     <SwipeEmpty message="No ad groups in this period." t={t} />
@@ -2641,7 +2641,7 @@ export default function OverviewScreen() {
                   hidden: !bleedersQ.isError,
                   freshness: overviewReadFeedback({ updatedAt: bleedersQ.dataUpdatedAt, received: bleedersQ.isFetchedAfterMount && bleedersQ.isSuccess, fetching: bleedersQ.isFetching, failed: bleedersQ.isError }),
                   onAction: () => router.push({ pathname: "/(tabs)/targeting", params: { flow: String(Date.now()), segment: "keywords", perf: "all" } }),
-                  content: <TouchableOpacity onPress={() => void bleedersQ.refetch()} accessibilityRole="button" accessibilityLabel="Retry keywords"><SwipeEmpty kind="error" message={isHomeQueryTimeout(bleedersQ.error) ? "Couldn't load keywords. This read timed out and was not sent again. Retry" : "Couldn't load keywords. Retry"} t={t} /></TouchableOpacity>,
+                  content: <TouchableOpacity onPress={() => void bleedersQ.refetch()} accessibilityRole="button" accessibilityLabel="Retry keywords"><SwipeEmpty kind="error" message={"Couldn't load keywords. Tap to retry"} t={t} /></TouchableOpacity>,
                 },
                 {
                   key: "st-unavailable",
@@ -2650,7 +2650,7 @@ export default function OverviewScreen() {
                   actionLabel: "Search terms",
                   freshness: overviewReadFeedback({ updatedAt: searchTermsPulseQ.dataUpdatedAt, received: searchTermsPulseQ.isFetchedAfterMount && searchTermsPulseQ.isSuccess, fetching: searchTermsPulseQ.isFetching, failed: searchTermsPulseQ.isError }),
                   onAction: () => router.push({ pathname: "/more/search-terms", params: { flow: String(Date.now()), perf: "all", enabledParents: "1" } }),
-                  content: <TouchableOpacity onPress={() => void searchTermsPulseQ.refetch()} accessibilityRole="button" accessibilityLabel="Retry search terms"><SwipeEmpty kind="error" message={isHomeQueryTimeout(searchTermsPulseQ.error) ? "Couldn't load search terms. This read timed out and was not sent again. Retry" : "Couldn't load search terms. Retry"} t={t} /></TouchableOpacity>,
+                  content: <TouchableOpacity onPress={() => void searchTermsPulseQ.refetch()} accessibilityRole="button" accessibilityLabel="Retry search terms"><SwipeEmpty kind="error" message={"Couldn't load search terms. Tap to retry"} t={t} /></TouchableOpacity>,
                 },
                 {
                   key: "kw-no-orders",

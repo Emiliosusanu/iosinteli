@@ -167,7 +167,7 @@ test("Gross KDP uses known totals only and widens when all enabled Ads are cover
   assert.match(overview, /fetchKdpFormatRoyaltiesRange\(royaltyProfiles/);
   assert.match(overview, /kdpScope: kdpQueryScope/);
   const readout = readFileSync(new URL("../src/components/AdsEngineReadout.tsx", import.meta.url), "utf8");
-  assert.match(readout, /acos == null \? "—"/);
+  assert.match(readout, /acos == null \? "-"/);
 });
 
 test("Ads Engine + Format Mix charts never call hooks after empty early returns", () => {

@@ -1,3 +1,4 @@
+import { shouldRetryRead } from "@/src/lib/readRequest";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
@@ -181,7 +182,7 @@ export default function AmazonAccountsScreen() {
     queryKey: ["kdp-accounts", user?.id ?? "guest"],
     queryFn: fetchKdpAccounts,
     enabled: canMutate,
-    retry: false,
+    retry: shouldRetryRead,
   });
 
   const profilesQueryKey = ["amazon-profiles", user?.id ?? "guest", adminFilterUserId ?? "self"] as const;

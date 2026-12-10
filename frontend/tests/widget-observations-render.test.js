@@ -40,7 +40,7 @@ test('all five widget row types preserve missing, zero and actual click evidence
     if (count == null) {
       assert.doesNotMatch(rendered, /0 clicks/, component);
       if (prop === 'book') assert.doesNotMatch(rendered, /clicks/);
-      else assert.match(rendered, /— clicks/);
+      else assert.match(rendered, /- clicks/);
     } else assert.ok(rendered.includes(count + ' clicks'), component + ': ' + rendered);
     flatten(tree).find(n => n?.type === 'Button').props.onPress();
     assert.equal(pressed, 1);

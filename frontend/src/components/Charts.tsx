@@ -442,7 +442,7 @@ export function PerformanceChart({ spendData, salesData, width = 320, currency, 
   const salesPoints = scalePoints(salesData, salesMax);
   const activeIndex = selectedIndex ?? spendData.length - 1;
 
-  const selectedLabel = spendData[activeIndex]?.label ?? "—";
+  const selectedLabel = spendData[activeIndex]?.label ?? "-";
   const selectedA = spendData[activeIndex]?.value ?? 0;
   const selectedB = salesData[activeIndex]?.value ?? 0;
   const fmtA = formatA ?? ((v: number) => formatCurrency(v, currency, { compact: true }));
@@ -1152,7 +1152,7 @@ export function AdsEngineChart({
     acos: null as number | null,
   };
   const selectedLabel = inspecting
-    ? impressionsData[selectedIndex!]?.label ?? "—"
+    ? impressionsData[selectedIndex!]?.label ?? "-"
     : periodLabel || "Period";
   const selectedImpr = inspecting ? impressionsData[selectedIndex!]?.value ?? 0 : periodTotals.impressions;
   const selectedClicks = inspecting ? clicksData[selectedIndex!]?.value ?? 0 : periodTotals.clicks;
@@ -1522,7 +1522,7 @@ export function CampaignDailyChart({ impressionsData, clicksData, spendData, ord
     <GestureDetector gesture={gesture}>
     <View style={{ width: chartWidth, overflow: "hidden" }}>
       <View style={chartStyles.tooltipRow}>
-        <Text style={[t.typography.caption1, { color: t.colors.text_secondary }]}>{impressionsData[i]?.label ?? "—"}</Text>
+        <Text style={[t.typography.caption1, { color: t.colors.text_secondary }]}>{impressionsData[i]?.label ?? "-"}</Text>
         <Text style={[t.typography.caption1, { color: t.colors.text_primary, fontWeight: "700" }]} numberOfLines={1}>
           {formatCompact(impressionsData[i]?.value ?? 0)} impr · {formatInt(clicksData[i]?.value ?? 0)} clk · {formatCurrency(spendData[i]?.value ?? 0, currency, { compact: true })} · {formatInt(ordersData[i]?.value ?? 0)} ord · {formatPercent(acosData[i]?.value ?? 0)} ACoS
         </Text>
@@ -1602,7 +1602,7 @@ export function BusinessTrendChart({ royaltiesData, spendData, netData, organicO
     inset, chartHeight - inset,
   );
   const activeIndex = selectedIndex ?? royaltiesData.length - 1;
-  const selectedLabel = royaltiesData[activeIndex]?.label ?? "—";
+  const selectedLabel = royaltiesData[activeIndex]?.label ?? "-";
   const selectedNet   = netData[activeIndex]?.value ?? 0;
   const selectedRoy   = royaltiesData[activeIndex]?.value ?? 0;
   const selectedSpend = spendData[activeIndex]?.value ?? 0;

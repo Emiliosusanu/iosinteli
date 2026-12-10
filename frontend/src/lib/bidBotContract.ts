@@ -201,16 +201,16 @@ export const SNAPSHOT_BID_LABEL = "Bid when analyzed";
 export const PROPOSED_BID_LABEL = "Recommended bid";
 
 export const CURRENCY_GAP_CAPTION =
-  "Bid amounts only — marketplace currency not shown.";
+  "Bid amounts only. Marketplace currency not shown.";
 
 export const MIN_MAX_DISPLAY_CAPTION =
-  "Web min/max are display-only — not BidBot caps or iPhone guardrails.";
+  "Web min/max are display-only, not BidBot caps or iPhone guardrails.";
 
 export const TARGET_ACOS_CAPTION =
   "Percent target for this account. Saved with auto mode.";
 
 export const VIEWING_CUSTOMER_BANNER =
-  "Viewing a customer — Apply, Run, Revert, and auto mode stay off.";
+  "Viewing a customer. Apply, Run, Revert, and auto mode stay off.";
 
 export const AGGRESSIVE_CONFIRM_TITLE = "Turn on Aggressive?";
 export const AGGRESSIVE_CONFIRM_MESSAGE =
@@ -220,7 +220,7 @@ export const REVERT_BID_MESSAGE = "This writes the previous bid back to Amazon A
 export const REVERT_PLACEMENT_MESSAGE = "This writes the previous placement adjustments back to Amazon Ads.";
 
 export function formatBidAmount(value?: number | null): string {
-  if (value == null || !Number.isFinite(Number(value))) return "—";
+  if (value == null || !Number.isFinite(Number(value))) return "-";
   return Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
@@ -306,7 +306,7 @@ export function applyPlacementConfirmMessage(
   return [
     first?.campaignName?.trim() || first?.campaignId || "Campaign",
     "Placement adjustment",
-    `${first?.currentText || "—"} → ${first?.recommendedText || "—"}`,
+    `${first?.currentText || "-"} → ${first?.recommendedText || "-"}`,
     "This changes placement percentages on Amazon Ads. These are not bids.",
     extra.trim() || undefined,
   ]
@@ -397,7 +397,7 @@ export function applyBidsButtonLabel(count: number): string {
 }
 
 export function applyBidsA11yLabel(count: number, proposed?: string): string {
-  if (count === 1 && proposed && proposed !== "—") return `Apply recommended bid, ${proposed}`;
+  if (count === 1 && proposed && proposed !== "-") return `Apply recommended bid, ${proposed}`;
   return applyBidsButtonLabel(count);
 }
 
@@ -412,8 +412,8 @@ export function recRowAccessibilityLabel(args: {
     args.title,
     args.campaign,
     "Recommendation",
-    args.analyzed && args.analyzed !== "—" ? `${SNAPSHOT_BID_LABEL} ${args.analyzed}` : undefined,
-    args.proposed && args.proposed !== "—" ? `${PROPOSED_BID_LABEL} ${args.proposed}` : undefined,
+    args.analyzed && args.analyzed !== "-" ? `${SNAPSHOT_BID_LABEL} ${args.analyzed}` : undefined,
+    args.proposed && args.proposed !== "-" ? `${PROPOSED_BID_LABEL} ${args.proposed}` : undefined,
     args.delta,
   ]
     .filter(Boolean)
@@ -428,7 +428,7 @@ export const ABOUT_BIDBOT_COPY = [
   "Recommends bid and placement changes from your target ACoS.",
   "For this InteliAds account. Header profile filter does not limit them.",
   "Bid when analyzed may differ from Amazon now. Apply rechecks before writing.",
-  "Placement confidence is High / Medium / Low — not a probability.",
+  "Placement confidence is High / Medium / Low, not a probability.",
   "Off: Run only generates recommendations.",
   "Careful: Run may auto-apply high-confidence recommendations.",
   "Aggressive: Run may auto-apply high- and medium-confidence recommendations.",

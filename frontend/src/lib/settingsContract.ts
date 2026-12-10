@@ -84,7 +84,7 @@ export const TEST_NOTIFICATION_BLOCKED = "Allow alerts in iOS Settings";
 export const TEST_NOTIFICATION_GUEST = "Sign in to send a test";
 export const TEST_NOTIFICATION_TITLE = "Test alert";
 export const TEST_NOTIFICATION_BODY =
-  "Local test on this iPhone — not a server push check.";
+  "Local test on this iPhone, not a server push check.";
 /** Removed permanent hint — sent/blocked states carry honesty. */
 export const TEST_NOTIFICATION_HINT = "";
 

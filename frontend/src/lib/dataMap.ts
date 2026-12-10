@@ -83,7 +83,7 @@ export function coverageStatusLabel(row: DataCoverageRow): string {
 }
 
 export function coverageCountLabel(row: DataCoverageRow): string {
-  return row.count == null ? "—" : String(row.count);
+  return row.count == null ? "-" : String(row.count);
 }
 
 export function rowsForScope(
@@ -125,7 +125,7 @@ export function formatCoverageMoney(
   currency: string,
   mixedCurrencies: boolean,
 ): string {
-  if (mixedCurrencies || value == null || Number.isNaN(value)) return "—";
+  if (mixedCurrencies || value == null || Number.isNaN(value)) return "-";
   const symbol = CURRENCY_SYMBOLS[currency] ?? `${currency} `;
   return `${symbol}${value.toLocaleString(undefined, {
     minimumFractionDigits: 2,
@@ -134,7 +134,7 @@ export function formatCoverageMoney(
 }
 
 export function formatCoverageCount(value: number | null | undefined): string {
-  if (value == null || Number.isNaN(value)) return "—";
+  if (value == null || Number.isNaN(value)) return "-";
   return Math.round(value).toLocaleString();
 }
 
